@@ -16,10 +16,15 @@ import { TitleBar } from "@shopify/app-bridge-react";
 import { Form } from "@remix-run/react";
 import { Eye, Save } from "lucide-react";
 
+
+
+
 export default function UpsellPage() {
   const [upsellEnabled, setUpsellEnabled] = useState(true);
   const [quantityDiscount, setQuantityDiscount] = useState(true);
   const [freeGift, setFreeGift] = useState(false);
+
+  
 
   return (
     <Page>
@@ -57,7 +62,7 @@ export default function UpsellPage() {
                       <Card>
                         <InlineStack align="space-between">
                           <Text as="h2">Screen Protector - $14.99</Text>
-                          <Badge>Inactive</Badge>
+                          <Badge tone="critical">Inactive</Badge>
                         </InlineStack>
                       </Card>
                       <Button variant="primary" tone="success">Add Upsell Product</Button>
@@ -135,6 +140,12 @@ export default function UpsellPage() {
             </BlockStack>
           </Form>
         </Layout.Section>
+
+       
+              
+            
+
+        
         
       {/* Right Section - Preview */}
       {/* Right Section - Buttons + Preview together */}

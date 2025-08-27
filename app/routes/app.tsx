@@ -21,14 +21,14 @@ export default function App() {
   return (
     <AppProvider isEmbeddedApp apiKey={apiKey}>
       <NavMenu>
-        <Link to="/app/" rel="home">
+        <Link to="/app" rel="home">
           Home
         </Link>
 
-        <Link to="/app/dashboard">Dashboard</Link>
-        <Link to="/app/upsellform">Upsell Form</Link>
+        {/* <Link to="/app/dashboard">Dashboard</Link> */}
+        <Link to="/app/form">Form Builder</Link>
+        <Link to="/app/upsell">Upsell Form</Link>
         <Link to="/app/quantityoffers">Quantity Offers</Link>
-        <Link to="/app/orders">Orders</Link>
       </NavMenu>
       <Outlet />
     </AppProvider>
