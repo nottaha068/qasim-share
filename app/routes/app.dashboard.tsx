@@ -271,25 +271,16 @@ export default function Dashboard() {
 
             <Box padding="400">
               <InlineGrid columns={3} gap="400">
-                <Button fullWidth variant="primary" tone="success" size="large">
-                  <BlockStack align="center" gap="200">
-                    <Icon source={OrderIcon} />
-                    <Text as="span">Create New Form</Text>
-                  </BlockStack>
+                <Button fullWidth variant="primary" tone="success" size="large" icon={<Icon source={OrderIcon} />}>
+                 Create New Form
                 </Button>
 
-                <Button fullWidth variant="primary" tone="success" size="large">
-                  <BlockStack align="center" gap="200">
-                    <Icon source={ArrowDiagonalIcon} />
-                    <Text as="span">Add Upsell Offer</Text>
-                  </BlockStack>
+                <Button fullWidth variant="primary" tone="success" size="large" icon={<Icon source={ArrowDiagonalIcon} />}>
+                  Add Upsell Offer
                 </Button>
 
-                <Button fullWidth variant="primary" tone="success" size="large">
-                  <BlockStack align="center" gap="200">
-                    <Icon source={ShieldPersonIcon} />
-                    <Text as="span">Review Security</Text>
-                  </BlockStack>
+                <Button fullWidth variant="primary" tone="success" size="large" icon={<Icon source={ShieldPersonIcon} />}>
+                  Review Security
                 </Button>
               </InlineGrid>
             </Box>

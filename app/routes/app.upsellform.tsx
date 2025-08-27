@@ -16,15 +16,10 @@ import { TitleBar } from "@shopify/app-bridge-react";
 import { Form } from "@remix-run/react";
 import { Eye, Save } from "lucide-react";
 
-
-
-
 export default function UpsellPage() {
   const [upsellEnabled, setUpsellEnabled] = useState(true);
   const [quantityDiscount, setQuantityDiscount] = useState(true);
   const [freeGift, setFreeGift] = useState(false);
-
-  
 
   return (
     <Page>
@@ -140,12 +135,6 @@ export default function UpsellPage() {
             </BlockStack>
           </Form>
         </Layout.Section>
-
-       
-              
-            
-
-        
         
       {/* Right Section - Preview */}
       {/* Right Section - Buttons + Preview together */}

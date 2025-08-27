@@ -3,7 +3,7 @@
 client_id = "1f980590ccd1912873deac0f1dc052b2"
 name = "usama-demo"
 handle = "usama-demo"
-application_url = "https://sandy-susan-appointment-cell.trycloudflare.com"
+application_url = "https://comments-principal-frankfurt-became.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,7 +26,7 @@ api_version = "2025-07"
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://sandy-susan-appointment-cell.trycloudflare.com/auth/callback", "https://sandy-susan-appointment-cell.trycloudflare.com/auth/shopify/callback", "https://sandy-susan-appointment-cell.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://comments-principal-frankfurt-became.trycloudflare.com/auth/callback", "https://comments-principal-frankfurt-became.trycloudflare.com/auth/shopify/callback", "https://comments-principal-frankfurt-became.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false
