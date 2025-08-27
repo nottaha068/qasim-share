@@ -62,7 +62,7 @@ export default function UpsellPage() {
                       <Card>
                         <InlineStack align="space-between">
                           <Text as="h2">Screen Protector - $14.99</Text>
-                          <Badge>Inactive</Badge>
+                          <Badge tone="critical">Inactive</Badge>
                         </InlineStack>
                       </Card>
                       <Button variant="primary" tone="success">Add Upsell Product</Button>
