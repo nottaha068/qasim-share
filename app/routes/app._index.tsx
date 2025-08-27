@@ -1,4 +1,361 @@
 
+import {
+  Box,
+  Card,
+  Page,
+  InlineStack,
+  InlineGrid,
+  Text,
+  ResourceList,
+  Badge,
+  Button,
+  BlockStack,
+  Icon,
+} from "@shopify/polaris";
+import { 
+    CashDollarIcon,
+    ShieldPersonIcon, 
+    ArrowDiagonalIcon, 
+    OrderIcon,
+    ViewIcon, 
+    AlertTriangleIcon, 
+    StatusActiveIcon 
+  } from '@shopify/polaris-icons';
+import { TitleBar } from "@shopify/app-bridge-react";
+
+export default function Dashboard() {
+  return (
+    <Page>
+      <TitleBar title="Dashboard" />
+      <Box padding="400">
+        <Text variant="headingXl" as="h1">
+          Dashboard
+        </Text>
+        <Text variant="bodyMd" as="p" tone="subdued">
+          Welcome back! Here's what's happening with your COD orders today.
+        </Text>
+      </Box>
+
+      <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="400">
+
+        <Card>
+          <InlineStack align="space-between">
+            <Text as="h3" variant="headingSm">
+              Today's Orders
+            </Text>
+            <Icon source={OrderIcon} tone="base" />
+          </InlineStack>
+          <Text as="h2" variant="heading2xl">
+            47
+          </Text>
+          <Text as="p" tone="subdued">
+            from yesterday
+            <Text as="span" tone="success">
+              +12%
+            </Text>
+          </Text>
+        </Card>
+
+        <Card>
+          <InlineStack align="space-between">
+            <Text as="h3" variant="headingSm">
+              Conversion Rate
+            </Text>
+            <Icon source={ArrowDiagonalIcon} tone="base" />
+          </InlineStack>
+          <Text as="h2" variant="heading2xl">
+            68.5%
+          </Text>
+          <Text as="p" tone="subdued">
+            from last week{" "}
+            <Text as="span" tone="success">
+              +3.2%
+            </Text>
+          </Text>
+        </Card>
+
+        <Card>
+          <InlineStack align="space-between">
+            <Text as="h3" variant="headingSm">
+              Revenue Today
+            </Text>
+            <Icon source={CashDollarIcon} tone="base" />
+          </InlineStack>
+
+          <Text as="h2" variant="heading2xl">
+            $8,547
+          </Text>
+          <Text as="p" tone="subdued">
+            from yesterday{" "}
+            <Text as="span" tone="success">
+              +8.1%
+            </Text>
+          </Text>
+        </Card>
+
+        <Card>
+          <InlineStack align="space-between">
+            <Text as="h3" variant="headingSm">
+              Fraud Alerts
+            </Text>
+            <Icon source={ShieldPersonIcon} tone="base" />
+          </InlineStack>
+          <Text as="h2" variant="heading2xl">
+            2
+          </Text>
+          <Text as="p" tone="subdued">requires attention</Text>
+        </Card>
+      </InlineGrid>
+
+      <Box paddingBlockStart="600">
+        <InlineGrid columns={{ xs: 1, sm: 2 }} gap="400">
+          <Card>
+            <Box padding="400">
+              <InlineStack align="space-between" blockAlign="center">
+                <Box>
+                  <Text variant="headingXl" as="h1">
+                    Recent Orders
+                  </Text>
+                  <Text as="p" variant="bodySm">
+                    Latest COD orders from your store
+                  </Text>
+                </Box>
+                <Button icon={ViewIcon}>View All</Button>
+              </InlineStack>
+            </Box>
+            <ResourceList
+              resourceName={{ singular: 'order', plural: 'orders' }}
+              items={[
+                {
+                  id: '#COD-1234',
+                  name: 'Sarah Johnson',
+                  product: 'Premium Skincare Set',
+                  price: '$149.99',
+                  time: '2 mins ago',
+                  status: 'confirmed',
+                },
+                {
+                  id: '#COD-1235',
+                  name: 'Mike Chen',
+                  product: 'Wireless Earbuds Pro',
+                  price: '$89.99',
+                  time: '5 mins ago',
+                  status: 'pending',
+                },
+                {
+                  id: '#COD-1236',
+                  name: 'Emma Davis',
+                  product: 'Smart Watch Bundle',
+                  price: '$299.99',
+                  time: '12 mins ago',
+                  status: 'verified',
+                },
+                {
+                  id: '#COD-1237',
+                  name: 'John Smith',
+                  product: 'Gaming Headset',
+                  price: '$129.99',
+                  time: '18 mins ago',
+                  status: 'fraud',
+                },
+              ]}
+              renderItem={(item) => {
+                const { id, name, product, price, time, status } = item;
+
+                let statuss = {
+                  confirmed: { tone: 'success', text: 'Confirmed' },
+                  pending: { tone: 'info', text: 'Pending' },
+                  verified: { tone: 'attention', text: 'Verified' },
+                  fraud: { tone: 'critical', text: 'Fraud Alert' },
+                }[status];
+
+                return (
+                  <Box paddingBlockEnd="600">
+                    <Card>
+                      <Box>
+                        <InlineStack align="space-between">
+                          <InlineStack gap="200" blockAlign="center">
+                            <Text as="p" variant="bodyMd" fontWeight="bold">
+                              {id}
+                            </Text>
+                            <Badge
+                              tone={statuss?.tone === "status" ? "critical" : "info"}
+                            >
+                              {statuss?.text}
+                            </Badge>
+                          </InlineStack>
+                          <Box>
+                            <Text as="p" variant="bodyMd" fontWeight="bold">{price}</Text>
+                            <Text tone="subdued" as="p" variant="bodySm">
+                              {time}
+                            </Text>
+                          </Box>
+                        </InlineStack>
+                        <Text as="p" variant="bodyMd" >{name}</Text>
+                        <Text fontWeight="semibold" as="p" variant="bodyMd">{product}</Text>
+                      </Box>
+                    </Card>
+                  </Box>
+                );
+              }}
+            />
+          </Card>
+
+          <Card>
+            <Box padding="400">
+              <InlineStack gap="200" blockAlign="center">
+                <Text variant="headingXl" as="h1">
+                  Fraud Alerts
+                </Text>
+                <Icon source={AlertTriangleIcon} tone="base" />
+              </InlineStack>
+              <Text as="p" variant="bodySm">Orders requiring manual review</Text>
+            </Box>
+
+            <ResourceList
+              resourceName={{ singular: 'alert', plural: 'alerts' }}
+              items={[
+                {
+                  id: '#COD-1237',
+                  reason: 'Multiple orders from same IP',
+                  risk: 'high',
+                },
+                {
+                  id: '#COD-1224',
+                  reason: 'Unusual delivery address',
+                  risk: 'medium',
+                },
+              ]}
+              renderItem={(item) => {
+                const { id, reason, risk } = item;
+
+                const riskLabel = {
+                  high: 'High Risk',
+                  medium: 'Medium Risk',
+                }[risk];
+
+                return (
+                  <Box paddingBlockEnd="600">
+                    <Card>
+                      <Box>
+                        <InlineStack align="space-between">
+                          <Text as="p" variant="bodyMd" fontWeight="bold">{id}</Text>
+                          <Badge tone={riskLabel === "High Risk" ? "critical" : undefined}>
+                            {riskLabel}
+                          </Badge>
+                        </InlineStack>
+
+                        <Text tone="subdued" as="p">{reason}</Text>
+
+                        <InlineStack gap="400">
+                          <Button icon={StatusActiveIcon} size="large" variant="secondary">Approve</Button>
+                          <Button size="large" tone="critical" variant="primary">Block</Button>
+                        </InlineStack>
+                      </Box>
+                    </Card>
+                  </Box>
+                );
+              }}
+            />
+            <Box padding="400" borderBlockStartWidth="025" borderColor="border">
+              <Button fullWidth variant="primary" tone="success">View All Alerts</Button>
+            </Box>
+          </Card>
+        </InlineGrid>
+      </Box>
+
+      <Box paddingBlockStart="600">
+        <InlineGrid columns={1} gap="400">
+          <Card>
+            <Box padding="600">
+              <BlockStack gap="200">
+                <Text variant="headingLg" as="h2">
+                  Quick Actions
+                </Text>
+                <Text as="p" variant="bodySm" tone="subdued">
+                  Common tasks to manage your COD forms
+                </Text>
+              </BlockStack>
+            </Box>
+
+            <Box padding="400">
+              <InlineGrid columns={3} gap="400">
+                <Button
+                  fullWidth
+                  variant="primary"
+                  tone="success"
+                  size="large"
+                  icon={OrderIcon}
+                >
+                  Create New Form
+                </Button>
+
+                <Button 
+                fullWidth 
+                variant="primary" 
+                tone="success" 
+                size="large" 
+                icon={ArrowDiagonalIcon}>
+                  {/* <BlockStack align="center" gap="200"> */}
+                  {/* </BlockStack> */}
+                    Add Upsell Offer
+                </Button>
+
+                <Button 
+                fullWidth 
+                variant="primary" 
+                tone="success" 
+                size="large" 
+                icon={ShieldPersonIcon}>
+                  {/* <BlockStack align="center" gap="200"> */}
+                  {/* </BlockStack> */}
+                   
+                    Review Security
+                </Button>
+              </InlineGrid>
+            </Box>
+          </Card>
+        </InlineGrid>
+      </Box>
+    </Page>
+  );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // // app/routes/app.form.tsx
 // import React, { useState } from "react";
 // import {
@@ -1212,337 +1569,337 @@
 
 
 
-// // import { useEffect } from "react";
-// // import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-// // import { useFetcher } from "@remix-run/react";
-// // import {
-// //   Page,
-// //   Layout,
-// //   Text,
-// //   Card,
-// //   Button,
-// //   BlockStack,
-// //   Box,
-// //   List,
-// //   Link,
-// //   InlineStack,
-// // } from "@shopify/polaris";
-// // import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
-// // import { authenticate } from "../shopify.server";
+// import { useEffect } from "react";
+// import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+// import { useFetcher } from "@remix-run/react";
+// import {
+//   Page,
+//   Layout,
+//   Text,
+//   Card,
+//   Button,
+//   BlockStack,
+//   Box,
+//   List,
+//   Link,
+//   InlineStack,
+// } from "@shopify/polaris";
+// import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
+// import { authenticate } from "../shopify.server";
 
-// // export const loader = async ({ request }: LoaderFunctionArgs) => {
-// //   await authenticate.admin(request);
+// export const loader = async ({ request }: LoaderFunctionArgs) => {
+//   await authenticate.admin(request);
 
-// //   return null;
-// // };
+//   return null;
+// };
 
-// // export const action = async ({ request }: ActionFunctionArgs) => {
-// //   const { admin } = await authenticate.admin(request);
-// //   const color = ["Red", "Orange", "Yellow", "Green"][
-// //     Math.floor(Math.random() * 4)
-// //   ];
-// //   const response = await admin.graphql(
-// //     `#graphql
-// //       mutation populateProduct($product: ProductCreateInput!) {
-// //         productCreate(product: $product) {
-// //           product {
-// //             id
-// //             title
-// //             handle
-// //             status
-// //             variants(first: 10) {
-// //               edges {
-// //                 node {
-// //                   id
-// //                   price
-// //                   barcode
-// //                   createdAt
-// //                 }
-// //               }
-// //             }
-// //           }
-// //         }
-// //       }`,
-// //     {
-// //       variables: {
-// //         product: {
-// //           title: `${color} Snowboard`,
-// //         },
-// //       },
-// //     },
-// //   );
-// //   const responseJson = await response.json();
+// export const action = async ({ request }: ActionFunctionArgs) => {
+//   const { admin } = await authenticate.admin(request);
+//   const color = ["Red", "Orange", "Yellow", "Green"][
+//     Math.floor(Math.random() * 4)
+//   ];
+//   const response = await admin.graphql(
+//     `#graphql
+//       mutation populateProduct($product: ProductCreateInput!) {
+//         productCreate(product: $product) {
+//           product {
+//             id
+//             title
+//             handle
+//             status
+//             variants(first: 10) {
+//               edges {
+//                 node {
+//                   id
+//                   price
+//                   barcode
+//                   createdAt
+//                 }
+//               }
+//             }
+//           }
+//         }
+//       }`,
+//     {
+//       variables: {
+//         product: {
+//           title: `${color} Snowboard`,
+//         },
+//       },
+//     },
+//   );
+//   const responseJson = await response.json();
 
-// //   const product = responseJson.data!.productCreate!.product!;
-// //   const variantId = product.variants.edges[0]!.node!.id!;
+//   const product = responseJson.data!.productCreate!.product!;
+//   const variantId = product.variants.edges[0]!.node!.id!;
 
-// //   const variantResponse = await admin.graphql(
-// //     `#graphql
-// //     mutation shopifyRemixTemplateUpdateVariant($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-// //       productVariantsBulkUpdate(productId: $productId, variants: $variants) {
-// //         productVariants {
-// //           id
-// //           price
-// //           barcode
-// //           createdAt
-// //         }
-// //       }
-// //     }`,
-// //     {
-// //       variables: {
-// //         productId: product.id,
-// //         variants: [{ id: variantId, price: "100.00" }],
-// //       },
-// //     },
-// //   );
+//   const variantResponse = await admin.graphql(
+//     `#graphql
+//     mutation shopifyRemixTemplateUpdateVariant($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+//       productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+//         productVariants {
+//           id
+//           price
+//           barcode
+//           createdAt
+//         }
+//       }
+//     }`,
+//     {
+//       variables: {
+//         productId: product.id,
+//         variants: [{ id: variantId, price: "100.00" }],
+//       },
+//     },
+//   );
 
-// //   const variantResponseJson = await variantResponse.json();
+//   const variantResponseJson = await variantResponse.json();
 
-// //   return {
-// //     product: responseJson!.data!.productCreate!.product,
-// //     variant:
-// //       variantResponseJson!.data!.productVariantsBulkUpdate!.productVariants,
-// //   };
-// // };
+//   return {
+//     product: responseJson!.data!.productCreate!.product,
+//     variant:
+//       variantResponseJson!.data!.productVariantsBulkUpdate!.productVariants,
+//   };
+// };
 
-// // export default function Index() {
-// //   const fetcher = useFetcher<typeof action>();
+// export default function Index() {
+//   const fetcher = useFetcher<typeof action>();
 
-// //   const shopify = useAppBridge();
-// //   const isLoading =
-// //     ["loading", "submitting"].includes(fetcher.state) &&
-// //     fetcher.formMethod === "POST";
-// //   const productId = fetcher.data?.product?.id.replace(
-// //     "gid://shopify/Product/",
-// //     "",
-// //   );
+//   const shopify = useAppBridge();
+//   const isLoading =
+//     ["loading", "submitting"].includes(fetcher.state) &&
+//     fetcher.formMethod === "POST";
+//   const productId = fetcher.data?.product?.id.replace(
+//     "gid://shopify/Product/",
+//     "",
+//   );
 
-// //   useEffect(() => {
-// //     if (productId) {
-// //       shopify.toast.show("Product created");
-// //     }
-// //   }, [productId, shopify]);
-// //   const generateProduct = () => fetcher.submit({}, { method: "POST" });
+//   useEffect(() => {
+//     if (productId) {
+//       shopify.toast.show("Product created");
+//     }
+//   }, [productId, shopify]);
+//   const generateProduct = () => fetcher.submit({}, { method: "POST" });
 
-// //   return (
-// //     <Page>
-// //       <TitleBar title="Remix app template">
-// //         <button variant="primary" onClick={generateProduct}>
-// //           Generate a product
-// //         </button>
-// //       </TitleBar>
-// //       <BlockStack gap="500">
-// //         <Layout>
-// //           <Layout.Section>
-// //             <Card>
-// //               <BlockStack gap="500">
-// //                 <BlockStack gap="200">
-// //                   <Text as="h2" variant="headingMd">
-// //                     Congrats on creating a new Shopify app 🎉
-// //                   </Text>
-// //                   <Text variant="bodyMd" as="p">
-// //                     This embedded app template uses{" "}
-// //                     <Link
-// //                       url="https://shopify.dev/docs/apps/tools/app-bridge"
-// //                       target="_blank"
-// //                       removeUnderline
-// //                     >
-// //                       App Bridge
-// //                     </Link>{" "}
-// //                     interface examples like an{" "}
-// //                     <Link url="/app/UpsellForm" removeUnderline>
-// //                       uspell page in the app nav
-// //                     </Link>
-// //                     , as well as an{" "}
-// //                     <Link
-// //                       url="https://shopify.dev/docs/api/admin-graphql"
-// //                       target="_blank"
-// //                       removeUnderline
-// //                     >
-// //                       Admin GraphQL
-// //                     </Link>{" "}
-// //                     mutation demo, to provide a starting point for app
-// //                     development.
-// //                   </Text>
-// //                 </BlockStack>
-// //                 <BlockStack gap="200">
-// //                   <Text as="h3" variant="headingMd">
-// //                     Get started with products
-// //                   </Text>
-// //                   <Text as="p" variant="bodyMd">
-// //                     Generate a product with GraphQL and get the JSON output for
-// //                     that product. Learn more about the{" "}
-// //                     <Link
-// //                       url="https://shopify.dev/docs/api/admin-graphql/latest/mutations/productCreate"
-// //                       target="_blank"
-// //                       removeUnderline
-// //                     >
-// //                       productCreate
-// //                     </Link>{" "}
-// //                     mutation in our API references.
-// //                   </Text>
-// //                 </BlockStack>
-// //                 <InlineStack gap="300">
-// //                   <Button loading={isLoading} onClick={generateProduct}>
-// //                     Generate a product
-// //                   </Button>
-// //                   {fetcher.data?.product && (
-// //                     <Button
-// //                       url={`shopify:admin/products/${productId}`}
-// //                       target="_blank"
-// //                       variant="plain"
-// //                     >
-// //                       View product
-// //                     </Button>
-// //                   )}
-// //                 </InlineStack>
-// //                 {fetcher.data?.product && (
-// //                   <>
-// //                     <Text as="h3" variant="headingMd">
-// //                       {" "}
-// //                       productCreate mutation
-// //                     </Text>
-// //                     <Box
-// //                       padding="400"
-// //                       background="bg-surface-active"
-// //                       borderWidth="025"
-// //                       borderRadius="200"
-// //                       borderColor="border"
-// //                       overflowX="scroll"
-// //                     >
-// //                       <pre style={{ margin: 0 }}>
-// //                         <code>
-// //                           {JSON.stringify(fetcher.data.product, null, 2)}
-// //                         </code>
-// //                       </pre>
-// //                     </Box>
-// //                     <Text as="h3" variant="headingMd">
-// //                       {" "}
-// //                       productVariantsBulkUpdate mutation
-// //                     </Text>
-// //                     <Box
-// //                       padding="400"
-// //                       background="bg-surface-active"
-// //                       borderWidth="025"
-// //                       borderRadius="200"
-// //                       borderColor="border"
-// //                       overflowX="scroll"
-// //                     >
-// //                       <pre style={{ margin: 0 }}>
-// //                         <code>
-// //                           {JSON.stringify(fetcher.data.variant, null, 2)}
-// //                         </code>
-// //                       </pre>
-// //                     </Box>
-// //                   </>
-// //                 )}
-// //               </BlockStack>
-// //             </Card>
-// //           </Layout.Section>
-// //           <Layout.Section variant="oneThird">
-// //             <BlockStack gap="500">
-// //               <Card>
-// //                 <BlockStack gap="200">
-// //                   <Text as="h2" variant="headingMd">
-// //                     App template specs
-// //                   </Text>
-// //                   <BlockStack gap="200">
-// //                     <InlineStack align="space-between">
-// //                       <Text as="span" variant="bodyMd">
-// //                         Framework
-// //                       </Text>
-// //                       <Link
-// //                         url="https://remix.run"
-// //                         target="_blank"
-// //                         removeUnderline
-// //                       >
-// //                         Remix
-// //                       </Link>
-// //                     </InlineStack>
-// //                     <InlineStack align="space-between">
-// //                       <Text as="span" variant="bodyMd">
-// //                         Database
-// //                       </Text>
-// //                       <Link
-// //                         url="https://www.prisma.io/"
-// //                         target="_blank"
-// //                         removeUnderline
-// //                       >
-// //                         Prisma
-// //                       </Link>
-// //                     </InlineStack>
-// //                     <InlineStack align="space-between">
-// //                       <Text as="span" variant="bodyMd">
-// //                         Interface
-// //                       </Text>
-// //                       <span>
-// //                         <Link
-// //                           url="https://polaris.shopify.com"
-// //                           target="_blank"
-// //                           removeUnderline
-// //                         >
-// //                           Polaris
-// //                         </Link>
-// //                         {", "}
-// //                         <Link
-// //                           url="https://shopify.dev/docs/apps/tools/app-bridge"
-// //                           target="_blank"
-// //                           removeUnderline
-// //                         >
-// //                           App Bridge
-// //                         </Link>
-// //                       </span>
-// //                     </InlineStack>
-// //                     <InlineStack align="space-between">
-// //                       <Text as="span" variant="bodyMd">
-// //                         API
-// //                       </Text>
-// //                       <Link
-// //                         url="https://shopify.dev/docs/api/admin-graphql"
-// //                         target="_blank"
-// //                         removeUnderline
-// //                       >
-// //                         GraphQL API
-// //                       </Link>
-// //                     </InlineStack>
-// //                   </BlockStack>
-// //                 </BlockStack>
-// //               </Card>
-// //               <Card>
-// //                 <BlockStack gap="200">
-// //                   <Text as="h2" variant="headingMd">
-// //                     Next steps
-// //                   </Text>
-// //                   <List>
-// //                     <List.Item>
-// //                       Build an{" "}
-// //                       <Link
-// //                         url="https://shopify.dev/docs/apps/getting-started/build-app-example"
-// //                         target="_blank"
-// //                         removeUnderline
-// //                       >
-// //                         {" "}
-// //                         example app
-// //                       </Link>{" "}
-// //                       to get started
-// //                     </List.Item>
-// //                     <List.Item>
-// //                       Explore Shopify’s API with{" "}
-// //                       <Link
-// //                         url="https://shopify.dev/docs/apps/tools/graphiql-admin-api"
-// //                         target="_blank"
-// //                         removeUnderline
-// //                       >
-// //                         GraphiQL
-// //                       </Link>
-// //                     </List.Item>
-// //                   </List>
-// //                 </BlockStack>
-// //               </Card>
-// //             </BlockStack>
-// //           </Layout.Section>
-// //         </Layout>
-// //       </BlockStack>
-// //     </Page>
-// //   );
-// // }
+//   return (
+//     <Page>
+//       <TitleBar title="Remix app template">
+//         <button variant="primary" onClick={generateProduct}>
+//           Generate a product
+//         </button>
+//       </TitleBar>
+//       <BlockStack gap="500">
+//         <Layout>
+//           <Layout.Section>
+//             <Card>
+//               <BlockStack gap="500">
+//                 <BlockStack gap="200">
+//                   <Text as="h2" variant="headingMd">
+//                     Congrats on creating a new Shopify app 🎉
+//                   </Text>
+//                   <Text variant="bodyMd" as="p">
+//                     This embedded app template uses{" "}
+//                     <Link
+//                       url="https://shopify.dev/docs/apps/tools/app-bridge"
+//                       target="_blank"
+//                       removeUnderline
+//                     >
+//                       App Bridge
+//                     </Link>{" "}
+//                     interface examples like an{" "}
+//                     <Link url="/app/UpsellForm" removeUnderline>
+//                       uspell page in the app nav
+//                     </Link>
+//                     , as well as an{" "}
+//                     <Link
+//                       url="https://shopify.dev/docs/api/admin-graphql"
+//                       target="_blank"
+//                       removeUnderline
+//                     >
+//                       Admin GraphQL
+//                     </Link>{" "}
+//                     mutation demo, to provide a starting point for app
+//                     development.
+//                   </Text>
+//                 </BlockStack>
+//                 <BlockStack gap="200">
+//                   <Text as="h3" variant="headingMd">
+//                     Get started with products
+//                   </Text>
+//                   <Text as="p" variant="bodyMd">
+//                     Generate a product with GraphQL and get the JSON output for
+//                     that product. Learn more about the{" "}
+//                     <Link
+//                       url="https://shopify.dev/docs/api/admin-graphql/latest/mutations/productCreate"
+//                       target="_blank"
+//                       removeUnderline
+//                     >
+//                       productCreate
+//                     </Link>{" "}
+//                     mutation in our API references.
+//                   </Text>
+//                 </BlockStack>
+//                 <InlineStack gap="300">
+//                   <Button loading={isLoading} onClick={generateProduct}>
+//                     Generate a product
+//                   </Button>
+//                   {fetcher.data?.product && (
+//                     <Button
+//                       url={`shopify:admin/products/${productId}`}
+//                       target="_blank"
+//                       variant="plain"
+//                     >
+//                       View product
+//                     </Button>
+//                   )}
+//                 </InlineStack>
+//                 {fetcher.data?.product && (
+//                   <>
+//                     <Text as="h3" variant="headingMd">
+//                       {" "}
+//                       productCreate mutation
+//                     </Text>
+//                     <Box
+//                       padding="400"
+//                       background="bg-surface-active"
+//                       borderWidth="025"
+//                       borderRadius="200"
+//                       borderColor="border"
+//                       overflowX="scroll"
+//                     >
+//                       <pre style={{ margin: 0 }}>
+//                         <code>
+//                           {JSON.stringify(fetcher.data.product, null, 2)}
+//                         </code>
+//                       </pre>
+//                     </Box>
+//                     <Text as="h3" variant="headingMd">
+//                       {" "}
+//                       productVariantsBulkUpdate mutation
+//                     </Text>
+//                     <Box
+//                       padding="400"
+//                       background="bg-surface-active"
+//                       borderWidth="025"
+//                       borderRadius="200"
+//                       borderColor="border"
+//                       overflowX="scroll"
+//                     >
+//                       <pre style={{ margin: 0 }}>
+//                         <code>
+//                           {JSON.stringify(fetcher.data.variant, null, 2)}
+//                         </code>
+//                       </pre>
+//                     </Box>
+//                   </>
+//                 )}
+//               </BlockStack>
+//             </Card>
+//           </Layout.Section>
+//           <Layout.Section variant="oneThird">
+//             <BlockStack gap="500">
+//               <Card>
+//                 <BlockStack gap="200">
+//                   <Text as="h2" variant="headingMd">
+//                     App template specs
+//                   </Text>
+//                   <BlockStack gap="200">
+//                     <InlineStack align="space-between">
+//                       <Text as="span" variant="bodyMd">
+//                         Framework
+//                       </Text>
+//                       <Link
+//                         url="https://remix.run"
+//                         target="_blank"
+//                         removeUnderline
+//                       >
+//                         Remix
+//                       </Link>
+//                     </InlineStack>
+//                     <InlineStack align="space-between">
+//                       <Text as="span" variant="bodyMd">
+//                         Database
+//                       </Text>
+//                       <Link
+//                         url="https://www.prisma.io/"
+//                         target="_blank"
+//                         removeUnderline
+//                       >
+//                         Prisma
+//                       </Link>
+//                     </InlineStack>
+//                     <InlineStack align="space-between">
+//                       <Text as="span" variant="bodyMd">
+//                         Interface
+//                       </Text>
+//                       <span>
+//                         <Link
+//                           url="https://polaris.shopify.com"
+//                           target="_blank"
+//                           removeUnderline
+//                         >
+//                           Polaris
+//                         </Link>
+//                         {", "}
+//                         <Link
+//                           url="https://shopify.dev/docs/apps/tools/app-bridge"
+//                           target="_blank"
+//                           removeUnderline
+//                         >
+//                           App Bridge
+//                         </Link>
+//                       </span>
+//                     </InlineStack>
+//                     <InlineStack align="space-between">
+//                       <Text as="span" variant="bodyMd">
+//                         API
+//                       </Text>
+//                       <Link
+//                         url="https://shopify.dev/docs/api/admin-graphql"
+//                         target="_blank"
+//                         removeUnderline
+//                       >
+//                         GraphQL API
+//                       </Link>
+//                     </InlineStack>
+//                   </BlockStack>
+//                 </BlockStack>
+//               </Card>
+//               <Card>
+//                 <BlockStack gap="200">
+//                   <Text as="h2" variant="headingMd">
+//                     Next steps
+//                   </Text>
+//                   <List>
+//                     <List.Item>
+//                       Build an{" "}
+//                       <Link
+//                         url="https://shopify.dev/docs/apps/getting-started/build-app-example"
+//                         target="_blank"
+//                         removeUnderline
+//                       >
+//                         {" "}
+//                         example app
+//                       </Link>{" "}
+//                       to get started
+//                     </List.Item>
+//                     <List.Item>
+//                       Explore Shopify’s API with{" "}
+//                       <Link
+//                         url="https://shopify.dev/docs/apps/tools/graphiql-admin-api"
+//                         target="_blank"
+//                         removeUnderline
+//                       >
+//                         GraphiQL
+//                       </Link>
+//                     </List.Item>
+//                   </List>
+//                 </BlockStack>
+//               </Card>
+//             </BlockStack>
+//           </Layout.Section>
+//         </Layout>
+//       </BlockStack>
+//     </Page>
+//   );
+// }
