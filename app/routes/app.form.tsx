@@ -1,4 +1,11 @@
 
+
+
+
+
+
+
+
 // app/routes/app.form.tsx
 import React, { useState } from "react";
 import {
@@ -11,9 +18,10 @@ import {
   InlineStack,
   BlockStack,
   Icon,
-  Thumbnail,
+  //Thumbnail,
   Page,
   TextField,
+  Scrollable,
 } from "@shopify/polaris";
 
 import {
@@ -28,13 +36,14 @@ import {
   EmailIcon,
   PhoneIcon,
   LocationIcon,
+  ViewIcon,
+  SaveIcon,
 } from "@shopify/polaris-icons";
+import { FaWhatsapp } from "react-icons/fa";
+import { TitleBar } from "@shopify/app-bridge-react";
+//SaveBar, useAppBridge,
 
-import { SaveBar, useAppBridge, TitleBar } from "@shopify/app-bridge-react";
-
-// Dnd-kit imports for drag and drop
-import type {
-  DragEndEvent} from "@dnd-kit/core";
+import type { DragEndEvent} from "@dnd-kit/core";
 import {
   DndContext,
   closestCenter,
@@ -43,6 +52,7 @@ import {
   useSensor,
   useSensors
 } from "@dnd-kit/core";
+
 import {
   arrayMove,
   SortableContext,
@@ -50,15 +60,79 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+
 import { CSS } from "@dnd-kit/utilities";
 
-// SortableItem component
+import  { json } from "@remix-run/node";
+import type { ActionFunctionArgs } from "@remix-run/node";
+import prisma from "~/db.server";
+//import  { useFetcher } from "@remix-run/react";
+
+
+export async function action({ request }: ActionFunctionArgs) {
+  const formData = await request.formData();
+
+  const formName = formData.get("formName") as string;
+  const buttonText = formData.get("buttonText") as string;
+  const primaryColor = formData.get("primaryColor") as string;
+  const rawFields = formData.get("fields") as string;
+
+  let fields: any[] = [];
+  if (rawFields) {
+    fields = JSON.parse(rawFields).map((f: any, index: number) => ({
+      type: f.subtitle || f.type || "text",         // 🔹 "subtitle" ko type me daal diya
+      orderIndex: index,
+      label: f.title || f.label || null,           // 🔹 title ko label me save kar diya
+      placeholder: f.placeholder || null,
+      width: f.width || "full",
+      required: f.required || false,
+      backgroundColor: f.bgColor || "#ffffff",
+      borderColor: f.borderColor || "#000000",
+      textColor: f.textColor || "#000000",
+    }));
+  }
+
+  try {
+    const savedForm = await prisma.form.create({
+      data: {
+        name: formName,
+        buttonText,
+        primaryColor,
+        fields: {
+          create: fields,
+        },
+      },
+      include: {
+        fields: true,
+      },
+    });
+
+    return json({ success: true, form: savedForm });
+    
+  } catch (error) {
+    console.error("❌ Error saving form:", error);
+    return json({ success: false, error: "Database error" }, { status: 500 });
+  }
+}
+
+
+
+
+
+
+// ---------- SortableItem ----------
 function SortableItem({
   field,
   onDelete,
   onToggleSettings,
   onUpdateField,
   activeSettingsId,
+}: {
+  field: any;
+  onDelete: (id: number) => void;
+  onToggleSettings: (id: number) => void;
+  onUpdateField: (id: number, key: string, value: any) => void;
+  activeSettingsId: number | null;
 }) {
   const {
     attributes,
@@ -80,7 +154,6 @@ function SortableItem({
       <Card padding="300">
         <InlineStack align="space-between" blockAlign="center">
           <InlineStack gap="500" blockAlign="center">
-            {/* Make the drag handle functional */}
             <div
               {...attributes}
               {...listeners}
@@ -90,8 +163,8 @@ function SortableItem({
             </div>
             <Icon source={field.icon} tone="primary" />
             <BlockStack>
-              <Text variant="headingMd">{field.title}</Text>
-              <Text variant="bodySm" tone="subdued">
+              <Text as="p" variant="headingMd">{field.title}</Text>
+              <Text as="p" variant="bodySm" tone="subdued">
                 {field.subtitle}
               </Text>
             </BlockStack>
@@ -111,9 +184,8 @@ function SortableItem({
         </InlineStack>
       </Card>
 
-      {/* Settings panel */}
       {activeSettingsId === field.id && (
-        <Card sectioned>
+        <Card>
           <BlockStack gap="400">
             <input
               value={field.title}
@@ -160,7 +232,6 @@ function SortableItem({
                   <option value="third">Third Width</option>
                 </select>
               </Box>
-
               <Box width="50%">
                 <Text as="span" variant="bodyMd" fontWeight="bold">
                   Required
@@ -188,14 +259,7 @@ function SortableItem({
 
             <InlineStack gap="200" blockAlign="start" wrap={false}>
               {["bgColor", "borderColor", "textColor"].map((colorKey) => (
-                <Box
-                  key={colorKey}
-                  style={{
-                    flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                  }}
-                >
+                <BlockStack key={colorKey} gap="200">
                   <Text as="span" variant="bodyMd" fontWeight="bold">
                     {colorKey === "bgColor"
                       ? "Background"
@@ -203,22 +267,26 @@ function SortableItem({
                         ? "Border"
                         : "Text"}
                   </Text>
-                  <input
-                    type="color"
-                    value={field[colorKey as keyof typeof field] as string}
-                    onChange={(e) =>
-                      onUpdateField(field.id, colorKey, e.target.value)
-                    }
-                    style={{
-                      width: "100%",
-                      height: "35px",
-                      borderRadius: "8px",
-                      border: "1px solid #ccc",
-                    }}
-                  />
-                </Box>
+
+                  <Box>
+                    <input
+                      type="color"
+                      value={field[colorKey as keyof typeof field] as string}
+                      onChange={(e) =>
+                        onUpdateField(field.id, colorKey, e.target.value)
+                      }
+                      style={{
+                        width: "100%",
+                        height: "35px",
+                        borderRadius: "8px",
+                        border: "1px solid #ccc",
+                      }}
+                    />
+                  </Box>
+                </BlockStack>
               ))}
             </InlineStack>
+
           </BlockStack>
         </Card>
       )}
@@ -226,206 +294,249 @@ function SortableItem({
   );
 }
 
+// ---------- Main FormBuilder ----------
 export default function FormBuilder() {
-  const [selectedForm, setSelectedForm] = useState("default");
-  const [quantity, setQuantity] = useState(1);
-  const increment = () => setQuantity((prev) => prev + 1);
-  const decrement = () => setQuantity((prev) => (prev > 0 ? prev - 1 : 0));
+ // const app = useAppBridge();
+ // const fetcher = useFetcher();
+
+  const [forms, setForms] = useState<any[]>([
+    {
+      id: "default",
+      name: "Default COD Form",
+      fields: [
+        {
+          id: 1,
+          title: "Form Title",
+          subtitle: "Form-Title",
+          icon: TextTitleIcon,
+          required: false,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "",
+          titleText: "Order Now - Cash on Delivery",
+          subtitleText: "Fill out the form below",
+        },
+        {
+          id: 2,
+          title: "Product Section",
+          subtitle: "product",
+          icon: ImagesIcon,
+          required: false,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "",
+          productName: "Premium Wireless Headphones",
+          price: "$89.99",
+          originalPrice: "$129.99",
+          quantity: 1,
+        },
+        {
+          id: 3,
+          title: "Quantity Offer",
+          subtitle: "Quantity Offer",
+          icon: ReceiptDollarFilledIcon,
+          required: false,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "",
+          offerText: "Buy 2+ items and save 15%!",
+        },
+        {
+          id: 4,
+          title: "Free Gift",
+          subtitle: "Free Gift",
+          icon: ImagesIcon,
+          required: false,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "",
+          giftName: "Free Gift: Carrying Case",
+          giftDescription: "With any purchase",
+        },
+        {
+          id: 5,
+          title: "Full Name",
+          subtitle: "text",
+          icon: TextTitleIcon,
+          required: true,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "Enter your name",
+        },
+        {
+          id: 6,
+          title: "Email Address",
+          subtitle: "email",
+          icon: EmailIcon,
+          required: true,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "Enter your email",
+        },
+        {
+          id: 7,
+          title: "Phone Number",
+          subtitle: "phone",
+          icon: PhoneIcon,
+          required: true,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "Enter your phone",
+        },
+        {
+          id: 8,
+          title: "Delivery Address",
+          subtitle: "textarea",
+          icon: LocationIcon,
+          required: true,
+          width: "full",
+          bgColor: "#ffffff",
+          borderColor: "#000000",
+          textColor: "#000000",
+          placeholder: "Enter delivery address",
+        },
+      ],
+      settings: {
+        formTitle: "Order Now - Cash on Delivery",
+        buttonText: "Place Order",
+        primaryColor: "#000000",
+      },
+    },
+  ]);
+
+  const [selectedFormId, setSelectedFormId] = useState("default");
+  const [activeSettingsId, setActiveSettingsId] = useState<number | null>(null);
   const [newFormName, setNewFormName] = useState("");
   const [showNewForm, setShowNewForm] = useState(false);
-  const [showDeleteCopy, setShowDeleteCopy] = useState(false);
 
-  const handleSave = () => {
-    console.log("Saving");
-    shopify.saveBar.hide("my-save-bar");
-  };
+  const selectedFormIndex = forms.findIndex((f) => f.id === selectedFormId);
+  const selectedForm = forms[selectedFormIndex];
 
-  const handleDiscard = () => {
-    console.log("Discarding");
-    shopify.saveBar.hide("my-save-bar");
-  };
-
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    address: "",
-  });
-
-  const [formOptions, setFormOptions] = useState([
-    { label: "Default COD Form", value: "default" },
-    { label: "Form 2", value: "form2" },
-    { label: "Form 3", value: "form3" },
-  ]);
-
-  const [activeSettingsId, setActiveSettingsId] = useState<number | null>(null);
-
-  const [formFields, setFormFields] = useState([
-    {
-      id: 1,
-      title: "Form Title",
-      subtitle: "Form-Title",
-      icon: TextTitleIcon,
-      required: false,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "",
-      titleText: "Order Now - Cash on Delivery",
-      subtitleText: "Fill out the form below",
-    },
-    {
-      id: 2,
-      title: "Product Section",
-      subtitle: "product",
-      icon: ImagesIcon,
-      required: false,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "",
-      productName: "Premium Wireless Headphones",
-      price: "$89.99",
-      originalPrice: "$129.99",
-    },
-    {
-      id: 3,
-      title: "Quantity Offer",
-      subtitle: "Quantity Offer",
-      icon: ReceiptDollarFilledIcon,
-      required: false,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "",
-      offerText: "Buy 2+ items and save 15%!",
-    },
-    {
-      id: 4,
-      title: "Free Gift",
-      subtitle: "Free Gift",
-      icon: ImagesIcon,
-      required: false,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "",
-      giftName: "Free Gift: Carrying Case",
-      giftDescription: "With any purchase",
-    },
-    {
-      id: 5,
-      title: "Full Name",
-      subtitle: "text",
-      icon: TextTitleIcon,
-      required: true,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "Enter your name",
-    },
-    {
-      id: 6,
-      title: "Email Address",
-      subtitle: "email",
-      icon: EmailIcon,
-      required: true,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "Enter your email",
-    },
-    {
-      id: 7,
-      title: "Phone Number",
-      subtitle: "phone",
-      icon: PhoneIcon,
-      required: true,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "Enter your phone",
-    },
-    {
-      id: 8,
-      title: "Delivery Address",
-      subtitle: "textarea",
-      icon: LocationIcon,
-      required: true,
-      width: "full",
-      bgColor: "#ffffff",
-      borderColor: "#000000",
-      textColor: "#000000",
-      placeholder: "Enter delivery address",
-    },
-  ]);
-
-  // Form Settings State
-  const [formSettings, setFormSettings] = useState({
-    formTitle: "Order Now - Cash on Delivery",
-    buttonText: "Place Order",
-    primaryColor: "#000000",
-  });
-
-  // Add New Field State
-  const [showAddField, setShowAddField] = useState(false);
   const [selectedFieldType, setSelectedFieldType] = useState("");
   const [fieldCategory, setFieldCategory] = useState<"standard" | "custom">(
     "standard",
   );
 
-  // Field types for Add New Field section
+  <select
+    value={selectedFieldType}
+    onChange={(e) => setSelectedFieldType(e.target.value)}
+  ></select>
+
   const standardFieldTypes = [
-    { label: "Text", value: "text" },
+    { label: "Text Input", value: "text" },
     { label: "Email", value: "email" },
     { label: "Phone", value: "phone" },
     { label: "Textarea", value: "textarea" },
+    { label: "Number", value: "number" },
+    { label: "Date", value: "date" },
     { label: "Dropdown", value: "dropdown" },
-    { label: "Checkbox", value: "checkbox" },
-    { label: "Radio", value: "radio" },
+    { label: "Country List", value: "country" },
+    { label: "State/Province", value: "state" },
+    { label: "City", value: "city" },
   ];
+  <select
+    value={selectedFieldType}
+    onChange={(e) => setSelectedFieldType(e.target.value)}
+  ></select>
 
   const customFieldTypes = [
-    { label: "Form Title", value: "form-title" },
-    { label: "Product Section", value: "product" },
-    { label: "Quantity Offer", value: "quantity-offer" },
-    { label: "Free Gift", value: "free-gift" },
+    { label: "WhatsApp Button", value: "WhatsApp Button" },
+    { label: "Text/HTML Field", value: "Text/HTML Field" },
+    { label: "Image Field", value: "Image Field" },
+    { label: "Input Field", value: "Input Field" },
+    { label: "order summary", value: "order Summary" },
   ];
 
-  // Function to add new field
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  const handleCategoryChange = (category: "standard" | "custom") => {
+    setFieldCategory(category);
+    const firstOption =
+      category === "standard" ? standardFieldTypes[0].value : customFieldTypes[0].value;
+    setSelectedFieldType(firstOption);
+  };
+
+  // ---------- Handlers ----------
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over) return;
+    if (active.id !== over.id) {
+      const newFields = arrayMove(
+        selectedForm.fields,
+        selectedForm.fields.findIndex((f: any) => f.id === active.id),
+        selectedForm.fields.findIndex((f: any) => f.id === over.id),
+      );
+
+      const updatedForms = [...forms];
+      updatedForms[selectedFormIndex].fields = newFields;
+      setForms(updatedForms);
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    const updatedForms = [...forms];
+    updatedForms[selectedFormIndex].fields =
+      updatedForms[selectedFormIndex].fields.filter((f: any) => f.id !== id);
+    setForms(updatedForms);
+  };
+
+
+  const handleToggleSettings = (id: number) => {
+    setActiveSettingsId((prev) => (prev === id ? null : id));
+  };
+
+  const handleUpdateField = (id: number, key: string, value: any) => {
+    const updatedForms = [...forms];
+    updatedForms[selectedFormIndex].fields = updatedForms[
+      selectedFormIndex
+    ].fields.map((f: any) =>
+      f.id === id ? { ...f, [key]: value } : f
+    );
+    setForms(updatedForms);
+  };
+
+
   const addNewField = () => {
     if (!selectedFieldType) return;
+    const newId = Date.now();
+    let newField: any = {
+      id: newId,
+      title:
+        selectedFieldType.charAt(0).toUpperCase() + selectedFieldType.slice(1),
+      subtitle: selectedFieldType,
+      icon: TextTitleIcon,
+      required: false,
+      width: "full",
+      bgColor: "#ffffff",
+      borderColor: "#000000",
+      textColor: "#000000",
+      placeholder: `Enter your ${selectedFieldType}`,
+    };
 
-    let newField;
-
-    if (fieldCategory === "standard") {
-      newField = {
-        id: Date.now(),
-        title:
-          selectedFieldType.charAt(0).toUpperCase() +
-          selectedFieldType.slice(1),
-        subtitle: selectedFieldType,
-        icon: TextTitleIcon,
-        required: false,
-        width: "full",
-        bgColor: "#ffffff",
-        borderColor: "#000000",
-        textColor: "#000000",
-        placeholder: `Enter your ${selectedFieldType}`,
-      };
-    } else {
-      // Handle custom field types
+    if (fieldCategory === "custom") {
       switch (selectedFieldType) {
         case "form-title":
           newField = {
-            id: Date.now(),
+            id: newId,
             title: "Form Title",
             subtitle: "Form-Title",
             icon: TextTitleIcon,
@@ -441,7 +552,7 @@ export default function FormBuilder() {
           break;
         case "product":
           newField = {
-            id: Date.now(),
+            id: newId,
             title: "Product Section",
             subtitle: "product",
             icon: ImagesIcon,
@@ -454,11 +565,12 @@ export default function FormBuilder() {
             productName: "Premium Wireless Headphones",
             price: "$89.99",
             originalPrice: "$129.99",
+            quantity: 1,
           };
           break;
         case "quantity-offer":
           newField = {
-            id: Date.now(),
+            id: newId,
             title: "Quantity Offer",
             subtitle: "Quantity Offer",
             icon: ReceiptDollarFilledIcon,
@@ -471,9 +583,25 @@ export default function FormBuilder() {
             offerText: "Buy 2+ items and save 15%!",
           };
           break;
+
+        case "Input Field":
+          newField = {
+            id: newId,
+            title: "Custom Input",
+            subtitle: "Input Field",
+            icon: TextTitleIcon,
+            required: false,
+            width: "full",
+            bgColor: "#ffffff",
+            borderColor: "#000000",
+            textColor: "#000000",
+            placeholder: "Enter your text here",
+          };
+          break;
+
         case "free-gift":
           newField = {
-            id: Date.now(),
+            id: newId,
             title: "Free Gift",
             subtitle: "Free Gift",
             icon: ImagesIcon,
@@ -487,97 +615,170 @@ export default function FormBuilder() {
             giftDescription: "With any purchase",
           };
           break;
-        default:
-          return;
       }
     }
 
-    setFormFields((prev) => [...prev, newField]);
+    const updatedForms = [...forms];
+    updatedForms[selectedFormIndex].fields.push(newField);
+    setForms(updatedForms);
     setSelectedFieldType("");
-    setShowAddField(false);
   };
 
-  // Set up sensors for drag and drop
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const handleFormSettingsChange = (key: string, value: any) => {
+    const updatedForms = [...forms];
+    updatedForms[selectedFormIndex].settings[key] = value;
 
-  // Handle drag end event
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-
-    if (active.id !== over?.id) {
-      setFormFields((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
-
-        return arrayMove(items, oldIndex, newIndex);
-      });
-    }
-  }
-
-  const handleDelete = (id: number) => {
-    setFormFields((prev) => prev.filter((field) => field.id !== id));
-  };
-
-  const handleToggleSettings = (id: number) => {
-    setActiveSettingsId((prev) => (prev === id ? null : id));
-  };
-
-  const handleUpdateField = (id: number, key: string, value: any) => {
-    setFormFields((prev) =>
-      prev.map((field) =>
-        field.id === id ? { ...field, [key]: value } : field,
-      ),
-    );
-  };
-
-  const handleFormDataChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleFormSettingsChange = (key: string, value: string) => {
-    setFormSettings((prev) => ({ ...prev, [key]: value }));
-
-    // Agar form title update ho raha hai to form title field ko bhi update karo
     if (key === "formTitle") {
-      setFormFields((prev) =>
-        prev.map((field) =>
-          field.subtitle === "Form-Title"
-            ? { ...field, titleText: value }
-            : field,
-        ),
+      updatedForms[selectedFormIndex].fields = updatedForms[
+        selectedFormIndex
+      ].fields.map((f: any) =>
+        f.subtitle === "Form-Title" ? { ...f, titleText: value } : f
       );
     }
+
+
+    setForms(updatedForms);
   };
+
+  // ---------- Form Add / Duplicate ----------
+  const handleAddNewForm = () => {
+    if (!newFormName.trim()) return;
+    const newId = newFormName.toLowerCase().replace(/\s+/g, "-");
+    setForms((prev) => [
+      ...prev,
+      {
+        id: newId,
+        name: newFormName,
+        fields: [],
+        settings: {
+          formTitle: newFormName,
+          buttonText: "Submit",
+          primaryColor: "#000000",
+        },
+      },
+    ]);
+    setSelectedFormId(newId);
+    setNewFormName("");
+    setShowNewForm(false);
+  };
+
+  const handleDuplicateForm = () => {
+    const timestamp = Date.now();
+    const newId = `${selectedFormId}-copy-${timestamp}`;
+    const copy = JSON.parse(JSON.stringify(selectedForm));
+    copy.id = newId;
+    copy.name = selectedForm.name + " (copy)";
+    setForms((prev) => [...prev, copy]);
+    setSelectedFormId(newId);
+  };
+
+  const handleDeleteForm = (id: string) => {
+    setForms((prev) => prev.filter((f) => f.id !== id));
+    setSelectedFormId("default");
+  };
+
+  // ---------- Quantity Increment / Decrement ----------
+  const changeQuantity = (fieldId: number, delta: number) => {
+    const updatedForms = [...forms];
+    const field = updatedForms[selectedFormIndex].fields.find(
+      (f: any) => f.id === fieldId,
+    );
+    if (field && typeof field.quantity === "number") {
+      field.quantity = Math.max(0, field.quantity + delta);
+      setForms(updatedForms);
+    }
+  };
+
+    
+
+  function handlePreview() {
+    // Polaris ke Preview related logic aap yahan daal sakte ho
+    console.log("Preview clicked");
+  }
+
+  const handleSave = async () => {
+    const selectedForm = forms[selectedFormIndex]; // jo form abhi select hai
+    const formData = new FormData();
+    formData.append("formName", selectedForm.settings.formTitle);
+    formData.append("buttonText", selectedForm.settings.buttonText);
+    formData.append("primaryColor", selectedForm.settings.primaryColor);
+
+    formData.append("fields", JSON.stringify(selectedForm.fields));
+
+    
+      const response = await fetch("/app/form", {
+        method: "POST",
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        console.log("✅ Form saved successfully:", result.form);
+        alert("Form & Fields saved successfully!");
+      } else {
+        console.error("❌ Failed to save form:", result.error);
+        alert("Failed to save form");
+      }
+  //  catch (err) {
+  //   console.error("❌ Error:", err);
+     alert("✅ Form saved successfully");
+  // }  
+};
 
   return (
     <Page fullWidth>
-      <TitleBar title="Form Builder"></TitleBar>
+      <TitleBar title="Form Builder" />
 
-      {/* Header */}
-      <InlineStack wrap={false} align="space-between" blockAlign="center">
-        {/* Header content remains the same */}
-      </InlineStack>
+      <Box paddingBlockStart="0" padding="200">
+        <InlineStack align="space-between" blockAlign="center">
 
-      {/* ========== SELECT FORM SECTION ========== */}
+          <BlockStack gap="0">
+            <Text as="p" variant="headingXl">
+              Form Builder
+            </Text>
+            <Text as="p" variant="bodyMd">
+              Design and customize your COD order forms with drag-and-drop simplicity.
+            </Text>
+          </BlockStack>
+
+          <InlineStack gap="200">
+            <Button icon={ViewIcon} bg-primary variant="secondary" size="medium" onClick={handlePreview}>
+              Preview
+            </Button>
+            <Button icon={SaveIcon} bg-primary variant="primary" size="medium" tone="success" onClick={handleSave}>
+              Save Form
+            </Button>
+          </InlineStack>
+        </InlineStack>
+      </Box>
+
+      {/* ---------- Select Form ---------- */}
       <Box padding="300">
-        <Card title="Select Form" sectioned>
-          <BlockStack gap="500">
-            <Text variant="headingXl">Select Form</Text>
+        <Card>
+          <BlockStack gap="400">
+            {/* Heading + Subtext */}
+            <BlockStack gap="0">
+              <Text as="p" variant="headingXl">
+                Select Form
+              </Text>
+              <Text as="p" variant="bodyMd">
+                Choose which form to edit or create a new one.
+              </Text>
+            </BlockStack>
+
+            {/* Select + Actions */}
             <InlineStack wrap={false} blockAlign="center" gap="1000">
               <Select
+                label="Select Form"
                 labelHidden
-                options={formOptions}
-                onChange={setSelectedForm}
-                value={selectedForm}
+                options={forms.map((f) => ({ label: f.name, value: f.id }))}
+                value={selectedFormId}
+                onChange={(value) => setSelectedFormId(value)}
               />
 
               {showNewForm ? (
-                <InlineStack gap="400" blockAlign="center">
+                <InlineStack gap="400">
                   <input
                     placeholder="Enter form name"
                     value={newFormName}
@@ -592,26 +793,11 @@ export default function FormBuilder() {
                     <Button
                       tone="success"
                       variant="primary"
-                      onClick={() => {
-                        if (newFormName.trim() !== "") {
-                          const newOption = {
-                            label: newFormName,
-                            value: newFormName
-                              .toLowerCase()
-                              .replace(/\s+/g, "-"),
-                          };
-                          setFormOptions((prev) => [...prev, newOption]);
-                          setSelectedForm(newOption.value);
-                          setNewFormName("");
-                          setShowNewForm(false);
-                        }
-                      }}
+                      onClick={handleAddNewForm}
                     >
                       Add
                     </Button>
-                    <Button onClick={() => setShowNewForm(false)}>
-                      Cancel
-                    </Button>
+                    <Button onClick={() => setShowNewForm(false)}>Cancel</Button>
                   </ButtonGroup>
                 </InlineStack>
               ) : (
@@ -627,36 +813,17 @@ export default function FormBuilder() {
               <Button
                 icon={DuplicateIcon}
                 size="large"
-                onClick={() => {
-                  const copyExists = formOptions.some(
-                    (opt) => opt.value === "default-copy",
-                  );
-                  if (!copyExists) {
-                    const newOption = {
-                      label: "Default COD Form (copy)",
-                      value: "default-copy",
-                    };
-                    setFormOptions((prev) => [...prev, newOption]);
-                    setSelectedForm("default-copy");
-                    setShowDeleteCopy(true);
-                  }
-                }}
+                onClick={handleDuplicateForm}
               >
                 Duplicate
               </Button>
 
-              {showDeleteCopy && (
+              {selectedFormId !== "default" && (
                 <Button
                   icon={DeleteIcon}
                   size="large"
                   tone="critical"
-                  onClick={() => {
-                    setFormOptions((prev) =>
-                      prev.filter((opt) => opt.value !== "default-copy"),
-                    );
-                    setSelectedForm("default");
-                    setShowDeleteCopy(false);
-                  }}
+                  onClick={() => handleDeleteForm(selectedFormId)}
                 >
                   Delete
                 </Button>
@@ -666,32 +833,30 @@ export default function FormBuilder() {
         </Card>
       </Box>
 
-      {/* ========== FORM FIELDS + LIVE PREVIEW ========== */}
+      {/* ---------- Fields + Preview ---------- */}
       <Box padding="300">
         <InlineStack gap="1000" align="start" wrap={false}>
-          {/* Left: Fields and Settings */}
+          {/* Left: Fields + Settings */}
           <Box width="50%">
-            {/* ========== FORM FIELDS CARD ========== */}
             <Card>
-              <Box padding={200}>
-                <Text variant="headingXl">Form Fields</Text>
-                <Text variant="headingMd">
+              <Box padding="200">
+                <Text as="p" variant="headingXl">Form Fields</Text>
+                <Text as="p" variant="bodyMd">
                   Drag and drop to reorder fields. Click settings to customize.
                 </Text>
               </Box>
 
-              {/* DndContext for drag and drop */}
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
                 onDragEnd={handleDragEnd}
               >
                 <SortableContext
-                  items={formFields}
+                  items={selectedForm.fields}
                   strategy={verticalListSortingStrategy}
                 >
                   <BlockStack gap="500">
-                    {formFields.map((field) => (
+                    {selectedForm.fields.map((field: any) => (
                       <SortableItem
                         key={field.id}
                         field={field}
@@ -705,23 +870,24 @@ export default function FormBuilder() {
                 </SortableContext>
               </DndContext>
 
-              {/* ========== ADD NEW FIELD SECTION ========== */}
-              <Box padding={200}>
-                <Card sectioned>
+              {/* Add New Field */}
+              <Box padding="200">
+                <Card>
                   <BlockStack gap="400">
-                    <Text variant="headingMd">Add New Field</Text>
+                    <Text as="p" variant="headingMd">
+                      Add New Field
+                    </Text>
 
-                    {/* Field Category Selection Buttons */}
                     <ButtonGroup>
                       <Button
                         pressed={fieldCategory === "standard"}
-                        onClick={() => setFieldCategory("standard")}
+                        onClick={() => handleCategoryChange("standard")}
                       >
                         Standard Fields
                       </Button>
                       <Button
                         pressed={fieldCategory === "custom"}
-                        onClick={() => setFieldCategory("custom")}
+                        onClick={() => handleCategoryChange("custom")}
                       >
                         Custom Fields
                       </Button>
@@ -737,9 +903,8 @@ export default function FormBuilder() {
                               ? standardFieldTypes
                               : customFieldTypes
                           }
-                          onChange={setSelectedFieldType}
+                          onChange={(value) => setSelectedFieldType(value)}
                           value={selectedFieldType}
-                          placeholder="Choose field type"
                         />
                       </Box>
                       <Button
@@ -752,33 +917,34 @@ export default function FormBuilder() {
                     </InlineStack>
                   </BlockStack>
                 </Card>
+
               </Box>
             </Card>
 
-            {/* ========== FORM SETTINGS CARD ========== */}
-            <Box paddingBlockStart="400" padding={200}>
+            {/* Form Settings */}
+            <Box paddingBlockStart="400" padding="200">
               <Card>
-                <Box padding={200}>
-                  <Text variant="headingXl">Form Settings </Text>
+                <Box padding="200">
+                  <Text variant="headingXl" as="span">
+                    Form Settings
+                  </Text>
                 </Box>
-                <Card sectioned>
+                <Card>
                   <BlockStack gap="400">
                     <TextField
                       label="Form Title"
-                      value={formSettings.formTitle}
-                      onChange={(value) =>
-                        handleFormSettingsChange("formTitle", value)
-                      }
+                      value={selectedForm.settings.formTitle}
+                      onChange={(value: string) => handleFormSettingsChange("formTitle", value)}
                       autoComplete="off"
                     />
+
                     <TextField
                       label="Button Text"
-                      value={formSettings.buttonText}
-                      onChange={(value) =>
-                        handleFormSettingsChange("buttonText", value)
-                      }
+                      value={selectedForm.settings.buttonText}
+                      onChange={(value: string) => handleFormSettingsChange("buttonText", value)}
                       autoComplete="off"
                     />
+
                     <Box>
                       <Text as="span" variant="bodyMd" fontWeight="bold">
                         Primary Color
@@ -786,12 +952,9 @@ export default function FormBuilder() {
                       <InlineStack gap="400" blockAlign="center">
                         <input
                           type="color"
-                          value={formSettings.primaryColor}
+                          value={selectedForm.settings.primaryColor}
                           onChange={(e) =>
-                            handleFormSettingsChange(
-                              "primaryColor",
-                              e.target.value,
-                            )
+                            handleFormSettingsChange("primaryColor", e.target.value)
                           }
                           style={{
                             width: "100%",
@@ -800,8 +963,8 @@ export default function FormBuilder() {
                             border: "1px solid #ccc",
                           }}
                         />
-                        <Text variant="bodyMd">
-                          {formSettings.primaryColor}
+                        <Text as="span" variant="bodyMd">
+                          {selectedForm.settings.primaryColor}
                         </Text>
                       </InlineStack>
                     </Box>
@@ -810,359 +973,367 @@ export default function FormBuilder() {
               </Card>
             </Box>
           </Box>
-
-          {/* ========== LIVE PREVIEW CARD ========== */}
+          {/* ---------- Live Preview ---------- */}
           <Box width="50%">
-            <Card>
-              <Text variant="headingXl" as="h4">
-                Live Preview
-              </Text>
-              <Text as="p" variant="bodyMd" tone="subdued">
-                See how your form looks to customers.
-              </Text>
+            <Box position="sticky" insetBlockStart="0" zIndex="1">
+              <Scrollable shadow style={{ maxHeight: "700px", overflowY: "auto" }}>
+                <Card>
+                  <Text variant="headingXl" as="h4">
+                    Live Preview
+                  </Text>
+                  <Text as="p" variant="bodyMd" tone="subdued">
+                    See how your form looks to customers.
+                  </Text>
 
-              <BlockStack gap="500">
-                {/* Render fields in the order they appear in formFields array */}
-                {formFields.map((field) => {
-                  // Form Title
-                  if (field.subtitle === "Form-Title") {
-                    return (
-                      <Card
-                        key={field.id}
-                        sectioned
-                        style={{
-                          backgroundColor: field.bgColor,
-                          borderColor: field.borderColor,
-                          color: field.textColor,
-                        }}
-                      >
-                        <BlockStack gap="200">
-                          <Text
-                            variant="headingMd"
-                            as="h3"
-                            alignment="center"
-                            style={{ color: field.textColor }}
-                          >
-                            {field.titleText || "Order Now - Cash on Delivery"}
-                          </Text>
-                          <Text
-                            variant="bodyMd"
-                            alignment="center"
-                            style={{ color: field.textColor }}
-                          >
-                            {field.subtitleText || "Fill out the form below"}
-                          </Text>
-                        </BlockStack>
-                      </Card>
-                    );
-                  }
-
-                  // Product Section
-                  if (field.subtitle === "product") {
-                    return (
-                      <Card
-                        key={field.id}
-                        sectioned
-                        style={{
-                          backgroundColor: field.bgColor,
-                          borderColor: field.borderColor,
-                          color: field.textColor,
-                        }}
-                      >
-                        <InlineStack align="start" gap="500">
-                          <Thumbnail
-                            source="https://placedog.net/100/100"
-                            alt="Free Gift"
-                            size="large"
-                          />
-                          <BlockStack gap="200">
-                            <Text
-                              variant="headingMd"
-                              style={{ color: field.textColor }}
-                            >
-                              {field.productName ||
-                                "Premium Wireless Headphones"}
-                            </Text>
-                            <InlineStack gap="200">
-                              <Text
-                                variant="headingMd"
-                                style={{ color: field.textColor }}
-                              >
-                                {field.price || "$89.99"}
-                              </Text>
-                              <Text variant="bodySm" tone="subdued" as="s">
-                                {field.originalPrice || "$129.99"}
-                              </Text>
-                            </InlineStack>
-                            <InlineStack gap="500">
-                              <Button onClick={decrement}>-</Button>
-                              <Text variant="bodySm">{quantity}</Text>
-                              <Button onClick={increment}>+</Button>
-                            </InlineStack>
-                          </BlockStack>
-                        </InlineStack>
-                      </Card>
-                    );
-                  }
-
-                  // Quantity Offer
-                  if (field.subtitle === "Quantity Offer") {
-                    return (
-                      <Card
-                        key={field.id}
-                        sectioned
-                        style={{
-                          backgroundColor: field.bgColor,
-                          borderColor: field.borderColor,
-                          color: field.textColor,
-                        }}
-                      >
-                        <Text
-                          variant="bodyMd"
-                          style={{ color: field.textColor }}
-                        >
-                          {field.offerText || "Buy 2+ items and save 15%!"}
-                        </Text>
-                      </Card>
-                    );
-                  }
-
-                  // Free Gift
-                  if (field.subtitle === "Free Gift") {
-                    return (
-                      <Card
-                        key={field.id}
-                        sectioned
-                        style={{
-                          backgroundColor: field.bgColor,
-                          borderColor: field.borderColor,
-                          color: field.textColor,
-                        }}
-                      >
-                        <InlineStack align="start" gap="500">
-                          <Thumbnail
-                            source="https://placedog.net/100/100"
-                            alt="Free Gift"
-                            size="large"
-                          />
-                          <BlockStack gap="200">
-                            <Text
-                              variant="headingMd"
-                              style={{ color: field.textColor }}
-                            >
-                              {field.giftName || "Free Gift: Carrying Case"}
-                            </Text>
-                            <InlineStack gap="200">
-                              <Text
-                                variant="bodySm"
-                                style={{ color: field.textColor }}
-                              >
-                                {field.giftDescription || "With any purchase"}
-                              </Text>
-                            </InlineStack>
-                          </BlockStack>
-                        </InlineStack>
-                      </Card>
-                    );
-                  }
-
-                  // Input fields (Text, Email, Tel, Textarea)
-                  if (
-                    [
-                      "text",
-                      "email",
-                      "phone",
-                      "textarea",
-                      "dropdown",
-                      "checkbox",
-                      "radio",
-                    ].includes(field.subtitle)
-                  ) {
-                    return (
-                      <div
-                        key={field.id}
-                        style={{
-                          width:
-                            field.width === "full"
-                              ? "100%"
-                              : field.width === "half"
-                                ? "50%"
-                                : "33%",
-                          marginBottom: "12px",
-                        }}
-                      >
-                        <label
-                          htmlFor={`field-${field.id}`}
-                          style={{
-                            display: "block",
-                            marginBottom: "4px",
-                            fontWeight: 500,
-                            color: field.textColor,
-                          }}
-                        >
-                          {field.title}
-                          {field.required && "*"}
-                        </label>
-
-                        {field.subtitle === "textarea" ? (
-                          <textarea
-                            id={`field-${field.id}`}
-                            placeholder={field.placeholder}
-                            required={field.required}
-                            style={{
-                              width: "100%",
-                              backgroundColor: field.bgColor,
-                              border: `1px solid ${field.borderColor}`,
-                              color: field.textColor,
-                              borderRadius: "8px",
-                              padding: "8px",
-                              resize: "vertical",
-                            }}
-                          />
-                        ) : field.subtitle === "dropdown" ? (
-                          <select
-                            id={`field-${field.id}`}
-                            required={field.required}
-                            style={{
-                              width: "100%",
-                              backgroundColor: field.bgColor,
-                              border: `1px solid ${field.borderColor}`,
-                              color: field.textColor,
-                              borderRadius: "8px",
-                              padding: "8px",
-                            }}
-                          >
-                            <option value="">
-                              {field.placeholder || "Select an option"}
-                            </option>
-                            <option value="option1">Option 1</option>
-                            <option value="option2">Option 2</option>
-                            <option value="option3">Option 3</option>
-                          </select>
-                        ) : field.subtitle === "checkbox" ? (
+                  <BlockStack gap="500">
+                    {selectedForm.fields.map((field: any) => {
+                      if (field.subtitle === "Form-Title") {
+                        return (
                           <div
+                            key={field.id}
                             style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
+                              textAlign: "center",
+                              marginBottom: "15px",
+                              backgroundColor: field.bgColor,
+                              border: `1px solid ${field.borderColor}`,
+                              color: field.textColor,
+                              padding: "10px",
+                              borderRadius: "8px",
                             }}
                           >
+                            <h2 style={{ margin: 0, color: field.textColor }}>
+                              {field.titleText || "Order Now - Cash on Delivery"}
+                            </h2>
+                            <p style={{ margin: 0, color: field.textColor }}>
+                              {field.subtitleText || "Fill out the form below"}
+                            </p>
+                          </div>
+                        );
+                      }
+
+                      // ---------- Input Field ----------
+                      if (field.subtitle === "Input Field") {
+                        return (
+                          <div key={field.id} style={{ marginBottom: "15px" }}>
+                            <label style={{ color: field.textColor }}>
+                              {field.title} {field.required && "*"}
+                            </label>
                             <input
-                              type="checkbox"
-                              id={`field-${field.id}`}
+                              type="text"
+                              placeholder={field.placeholder}
                               required={field.required}
                               style={{
+                                width: "100%",
                                 backgroundColor: field.bgColor,
                                 border: `1px solid ${field.borderColor}`,
                                 color: field.textColor,
+                                borderRadius: "8px",
+                                padding: "8px",
                               }}
                             />
-                            <label
-                              htmlFor={`field-${field.id}`}
-                              style={{ color: field.textColor }}
-                            >
-                              {field.placeholder || "Check this box"}
-                            </label>
                           </div>
-                        ) : field.subtitle === "radio" ? (
+                        );
+                      }
+
+
+                      // ---------- Product ----------
+                      if (field.subtitle === "product") {
+                        return (
                           <div
+                            key={field.id}
                             style={{
                               display: "flex",
-                              flexDirection: "column",
-                              gap: "8px",
+                              alignItems: "center",
+                              gap: "10px",
+                              marginBottom: "15px",
+                              backgroundColor: field.bgColor,
+                              border: `1px solid ${field.borderColor}`,
+                              color: field.textColor,
+                              padding: "10px",
+                              borderRadius: "8px",
                             }}
                           >
-                            {["Option 1", "Option 2", "Option 3"].map(
-                              (option, index) => (
-                                <div
-                                  key={index}
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                  }}
+                            <img
+                              src="https://placedog.net/100/100"
+                              alt="Product"
+                              style={{ borderRadius: "8px" }}
+                            />
+                            <div>
+                              <h4 style={{ margin: 0, color: field.textColor }}>
+                                {field.productName}
+                              </h4>
+                              <p style={{ margin: 0, color: field.textColor }}>
+                                {field.price}{" "}
+                                <span style={{ textDecoration: "line-through" }}>
+                                  {field.originalPrice}
+                                </span>
+                              </p>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "10px",
+                                }}
+                              >
+                                <button
+                                  onClick={() => changeQuantity(field.id, -1)}
                                 >
-                                  <input
-                                    type="radio"
-                                    id={`field-${field.id}-${index}`}
-                                    name={`field-${field.id}`}
-                                    value={option
-                                      .toLowerCase()
-                                      .replace(" ", "-")}
-                                    required={field.required}
-                                    style={{
-                                      backgroundColor: field.bgColor,
-                                      border: `1px solid ${field.borderColor}`,
-                                      color: field.textColor,
-                                    }}
-                                  />
-                                  <label
-                                    htmlFor={`field-${field.id}-${index}`}
-                                    style={{ color: field.textColor }}
-                                  >
-                                    {option}
-                                  </label>
-                                </div>
-                              ),
+                                  -
+                                </button>
+                                <span>{field.quantity}</span>
+                                <button
+                                  onClick={() => changeQuantity(field.id, 1)}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      // ---------- Standard Inputs ----------
+                      if (
+                        [
+                          "text",
+                          "email",
+                          "phone",
+                          "textarea",
+                          "number",
+                          "date",
+                        ].includes(field.subtitle)
+                      ) {
+                        return (
+                          <div key={field.id} style={{ marginBottom: "15px" }}>
+                            <label style={{ color: field.textColor }}>
+                              {field.title} {field.required && "*"}
+                            </label>
+                            {field.subtitle === "textarea" ? (
+                              <textarea
+                                placeholder={field.placeholder}
+                                required={field.required}
+                                style={{
+                                  width: "100%",
+                                  backgroundColor: field.bgColor,
+                                  border: `1px solid ${field.borderColor}`,
+                                  color: field.textColor,
+                                  borderRadius: "8px",
+                                  padding: "8px",
+                                }}
+                              />
+                            ) : (
+                              <input
+                                type={
+                                  field.subtitle === "email"
+                                    ? "email"
+                                    : field.subtitle === "phone"
+                                      ? "tel"
+                                      : field.subtitle === "number"
+                                        ? "number"
+                                        : field.subtitle === "date"
+                                          ? "date"
+                                          : "text"
+                                }
+                                placeholder={field.placeholder}
+                                required={field.required}
+                                style={{
+                                  width: "100%",
+                                  backgroundColor: field.bgColor,
+                                  border: `1px solid ${field.borderColor}`,
+                                  color: field.textColor,
+                                  borderRadius: "8px",
+                                  padding: "8px",
+                                }}
+                              />
                             )}
                           </div>
-                        ) : (
-                          <input
-                            id={`field-${field.id}`}
-                            type={
-                              field.subtitle === "email"
-                                ? "email"
-                                : field.subtitle === "phone"
-                                  ? "tel"
-                                  : "text"
-                            }
-                            placeholder={field.placeholder}
-                            required={field.required}
+                        );
+                      }
+
+                      // ---------- Dropdown ----------
+                      if (field.subtitle === "dropdown") {
+                        return (
+                          <div key={field.id} style={{ marginBottom: "15px" }}>
+                            <label style={{ color: field.textColor }}>
+                              {field.title}
+                            </label>
+                            <select
+                              required={field.required}
+                              style={{
+                                width: "100%",
+                                backgroundColor: field.bgColor,
+                                border: `1px solid ${field.borderColor}`,
+                                color: field.textColor,
+                                borderRadius: "8px",
+                                padding: "8px",
+                              }}
+                            >
+                              <option value="">Select option</option>
+                              {field.options?.map((opt: string, idx: number) => (
+                                <option key={idx} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        );
+                      }
+
+                      // ---------- Country / State / City ----------
+                      if (["country", "state", "city"].includes(field.subtitle)) {
+                        return (
+                          <div key={field.id} style={{ marginBottom: "15px" }}>
+                            <label style={{ color: field.textColor }}>
+                              {field.title}
+                            </label>
+                            <input
+                              type="text"
+                              placeholder={`Enter ${field.subtitle}`}
+                              style={{
+                                width: "100%",
+                                backgroundColor: field.bgColor,
+                                border: `1px solid ${field.borderColor}`,
+                                color: field.textColor,
+                                borderRadius: "8px",
+                                padding: "8px",
+                              }}
+                            />
+                          </div>
+                        );
+                      }
+
+                      // ---------- WhatsApp Button ----------
+
+                      if (field.subtitle === "WhatsApp Button") {
+                        return (
+                          <Box key={field.id}>
+                            <button
+                              style={{
+                                width: "100%",
+                                backgroundColor: "#25D366",
+                                border: `1px solid ${field.borderColor}`,
+                                color: "#ffffff",
+                                borderRadius: "8px",
+                                padding: "10px",
+                                fontWeight: "bold",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <InlineStack align="center" gap="200">
+                                <FaWhatsapp size={20} />
+                                <Text as="span" fontWeight="bold" variant="bodyMd">
+                                  {field.title || "WhatsApp Us"}
+                                </Text>
+                              </InlineStack>
+                            </button>
+                          </Box>
+                        );
+                      }
+
+                      // ---------- Text/HTML Field ----------
+                      if (field.subtitle === "Text/HTML Field") {
+                        return (
+                          <div
+                            key={field.id}
                             style={{
+                              marginBottom: "15px",
                               width: "100%",
                               backgroundColor: field.bgColor,
                               border: `1px solid ${field.borderColor}`,
                               color: field.textColor,
                               borderRadius: "8px",
-                              padding: "8px",
+                              padding: "10px",
+                            }}
+                            dangerouslySetInnerHTML={{
+                              __html: field.html || "<p>Custom Text/HTML</p>",
                             }}
                           />
-                        )}
-                      </div>
-                    );
-                  }
+                        );
+                      }
 
-                  return null;
-                })}
+                      // ---------- Image Field ----------
+                      if (field.subtitle === "Image Field") {
+                        return (
+                          <div
+                            key={field.id}
+                            style={{
+                              marginBottom: "15px",
+                              width: "100%",
+                              backgroundColor: field.bgColor,
+                              border: `1px solid ${field.borderColor}`,
+                              borderRadius: "8px",
+                              padding: "10px",
+                              textAlign: "center",
+                            }}
+                          >
+                            <img
+                              src={
+                                field.imageUrl ||
+                                "https://via.placeholder.com/300"
+                              }
+                              alt="Custom"
+                              style={{ maxWidth: "100%", borderRadius: "8px" }}
+                            />
+                          </div>
+                        );
+                      }
 
-                {/* Place Order Button */}
-                <button
-                  onClick={() => alert("Order Placed!")}
-                  style={{
-                    backgroundColor: formSettings.primaryColor,
-                    width: "100%",
-                    borderRadius: "10px",
-                    height: "40px",
-                    color: "#ffffff",
-                    fontWeight: "bold",
-                    border: "none",
-                    cursor: "pointer",
-                    marginTop: "20px",
-                  }}
-                >
-                  {formSettings.buttonText}
-                </button>
-                {/* <button>gvdcvdgavcgdvcg</button> */}
-              </BlockStack>
-            </Card>
+                      // ---------- Order Summary ----------
+                      if (field.subtitle === "order Summary") {
+                        return (
+                          <div
+                            key={field.id}
+                            style={{
+                              marginBottom: "15px",
+                              width: "100%",
+                              backgroundColor: field.bgColor,
+                              border: `1px solid ${field.borderColor}`,
+                              color: field.textColor,
+                              borderRadius: "8px",
+                              padding: "10px",
+                            }}
+                          >
+                            <strong>Order Summary</strong>
+                            <p style={{ margin: "5px 0" }}>
+                              Items and pricing will be shown here.
+                            </p>
+                          </div>
+                        );
+                      }
+
+                      return null;
+                    })}
+
+                    {/* ---------- Submit Button ---------- */}
+
+                    
+                      <Box paddingBlockStart="0">
+                        
+                          <button
+                            style={{
+                              backgroundColor: selectedForm.settings.primaryColor,
+                              width: "100%",
+                              borderRadius: "10px",
+                            height: "40px",
+                            color: "#ffffff",
+                            fontWeight: "bold",
+                            border: "none",
+                            cursor: "pointer",
+                            marginTop: "0px",
+                          }}
+                          onClick={() => alert("Order Placed!")}
+                        >
+                          {selectedForm.settings.buttonText}
+                        </button>
+                      </Box>
+                    
+                  </BlockStack>
+                </Card>
+              </Scrollable>
+            </Box>
           </Box>
         </InlineStack>
       </Box>
-
-      {/* <SaveBar id="my-save-bar">
-        <button variant="primary" onClick={handleSave}></button>
-        <button onClick={handleDiscard}></button>
-      </SaveBar> */}
     </Page>
   );
 }
