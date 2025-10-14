@@ -26,7 +26,7 @@ export default function App() {
         </Link>
 
         {/* <Link to="/app/dashboard">Dashboard</Link> */}
-        <Link to="/app/form">Form Builder</Link>
+        <Link to="/app/forms">Forms Builder</Link>
         <Link to="/app/upsell">Upsell Form</Link>
         <Link to="/app/quantityoffers">Quantity Offers</Link>
       </NavMenu>
