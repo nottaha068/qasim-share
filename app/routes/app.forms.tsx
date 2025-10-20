@@ -1,5 +1,5 @@
 // app/routes/app.form.tsx
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   Text,
@@ -35,15 +35,14 @@ import { FaWhatsapp } from "react-icons/fa";
 import { TitleBar } from "@shopify/app-bridge-react";
 import { useFetcher } from "@remix-run/react";
 
-import type {
-  DragEndEvent} from "@dnd-kit/core";
+import type { DragEndEvent } from "@dnd-kit/core";
 import {
   DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 
 import {
@@ -67,10 +66,14 @@ export async function action({ request }: ActionFunctionArgs) {
     const payload = await request.json();
     console.log("📩 Payload received:", payload);
 
-    const { formId, formName, buttonText, primaryColor, fields, sessionId } = payload;
+    const { formId, formName, buttonText, primaryColor, fields, sessionId } =
+      payload;
 
     if (!formName || !Array.isArray(fields)) {
-      return json({ success: false, error: "Invalid payload" }, { status: 400 });
+      return json(
+        { success: false, error: "Invalid payload" },
+        { status: 400 },
+      );
     }
 
     // 1️⃣ Fetch session
@@ -79,27 +82,35 @@ export async function action({ request }: ActionFunctionArgs) {
       session = await prisma.session.findUnique({ where: { id: sessionId } });
     } else {
       const shop = request.headers.get("x-shopify-shop-domain");
-      if (!shop) return json({ success: false, error: "Shop not found" }, { status: 401 });
+      if (!shop)
+        return json(
+          { success: false, error: "Shop not found" },
+          { status: 401 },
+        );
       session = await prisma.session.findFirst({
         where: { shop },
         orderBy: { expires: "desc" },
       });
     }
 
-    if (!session) return json({ success: false, error: "No session found" }, { status: 401 });
+    if (!session)
+      return json(
+        { success: false, error: "No session found" },
+        { status: 401 },
+      );
 
     let savedForm;
 
     // 2️⃣ FIXED: Better formId handling
     if (formId && formId !== null && formId !== -1) {
       const numericId = Number(formId);
-      
+
       if (!isNaN(numericId)) {
         console.log("🔄 Attempting to update form with id:", numericId);
-        
+
         // First check if form exists
         const existingForm = await prisma.form.findUnique({
-          where: { id: numericId }
+          where: { id: numericId },
         });
 
         if (existingForm) {
@@ -160,11 +171,6 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 }
 
-
-
-
-
-
 // ----------------------------
 // LOADER FUNCTION - Existing forms load karne ke liye
 // ----------------------------
@@ -181,7 +187,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     });
 
     if (!session) {
-      return json({ success: false, error: "No session found" }, { status: 401 });
+      return json(
+        { success: false, error: "No session found" },
+        { status: 401 },
+      );
     }
 
     const forms = await prisma.form.findMany({
@@ -190,9 +199,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     });
 
     // FIX: Ensure forms have proper IDs
-    const formsWithProperIds = forms.map(form => ({
+    const formsWithProperIds = forms.map((form: any) => ({
       ...form,
-      id: Number(form.id) // Ensure ID is number
+      id: Number(form.id), // Ensure ID is number
     }));
 
     return json({ success: true, forms: formsWithProperIds });
@@ -257,8 +266,12 @@ function SortableItem({
             </div>
             <Icon source={field.icon} tone="primary" />
             <BlockStack>
-              <Text as="p" variant="headingMd">{field.title}</Text>
-              <Text as="p" variant="bodySm" tone="subdued">{field.subtitle}</Text>
+              <Text as="p" variant="headingMd">
+                {field.title}
+              </Text>
+              <Text as="p" variant="bodySm" tone="subdued">
+                {field.subtitle}
+              </Text>
             </BlockStack>
           </InlineStack>
           <InlineStack gap="400">
@@ -296,7 +309,9 @@ function SortableItem({
             {/* Field placeholder ke liye input */}
             <input
               value={field.placeholder}
-              onChange={(e) => onUpdateField(field.id, "placeholder", e.target.value)}
+              onChange={(e) =>
+                onUpdateField(field.id, "placeholder", e.target.value)
+              }
               placeholder="Placeholder"
               style={{
                 padding: "8px",
@@ -310,17 +325,16 @@ function SortableItem({
             {/* Field width aur required settings */}
             <InlineStack gap="200" blockAlign="center" wrap={false}>
               <Box width="50%">
-                <Text as="span" variant="bodyMd" fontWeight="bold">Width</Text>
+                <Text as="span" variant="bodyMd" fontWeight="bold">
+                  Width
+                </Text>
                 <select
                   value={field.width}
-                  onChange={(e) => onUpdateField(field.id, "width", e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "8px",
-                    borderRadius: "6px",
-                    border: "1px solid #ccc",
-                    height: "40px",
-                  }}
+                  onChange={(e) =>
+                    onUpdateField(field.id, "width", e.target.value)
+                  }
+                  className="field-select"
+                  title="Field Width"
                 >
                   <option value="full">Full Width</option>
                   <option value="half">Half Width</option>
@@ -328,10 +342,18 @@ function SortableItem({
                 </select>
               </Box>
               <Box width="50%">
-                <Text as="span" variant="bodyMd" fontWeight="bold">Required</Text>
+                <Text as="span" variant="bodyMd" fontWeight="bold">
+                  Required
+                </Text>
                 <select
                   value={field.required ? "required" : "optional"}
-                  onChange={(e) => onUpdateField(field.id, "required", e.target.value === "required")}
+                  onChange={(e) =>
+                    onUpdateField(
+                      field.id,
+                      "required",
+                      e.target.value === "required",
+                    )
+                  }
                   style={{
                     width: "100%",
                     padding: "8px",
@@ -349,10 +371,14 @@ function SortableItem({
             {/* Font size for Form Title */}
             {field.subtitle === "Form-Title" && (
               <Box>
-                <Text as="span" variant="bodyMd" fontWeight="bold">Font Size</Text>
+                <Text as="span" variant="bodyMd" fontWeight="bold">
+                  Font Size
+                </Text>
                 <select
                   value={field.fontSize || "24px"}
-                  onChange={(e) => onUpdateField(field.id, "fontSize", e.target.value)}
+                  onChange={(e) =>
+                    onUpdateField(field.id, "fontSize", e.target.value)
+                  }
                   style={{
                     width: "100%",
                     padding: "8px",
@@ -373,10 +399,14 @@ function SortableItem({
             {/* Offer text for Quantity Offer */}
             {field.subtitle === "Quantity Offer" && (
               <Box>
-                <Text as="span" variant="bodyMd" fontWeight="bold">Offer Text</Text>
+                <Text as="span" variant="bodyMd" fontWeight="bold">
+                  Offer Text
+                </Text>
                 <input
                   value={field.offerText || ""}
-                  onChange={(e) => onUpdateField(field.id, "offerText", e.target.value)}
+                  onChange={(e) =>
+                    onUpdateField(field.id, "offerText", e.target.value)
+                  }
                   placeholder="Enter offer text"
                   style={{
                     width: "100%",
@@ -393,10 +423,14 @@ function SortableItem({
             {field.subtitle === "Free Gift" && (
               <BlockStack gap="200">
                 <Box>
-                  <Text as="span" variant="bodyMd" fontWeight="bold">Gift Name</Text>
+                  <Text as="span" variant="bodyMd" fontWeight="bold">
+                    Gift Name
+                  </Text>
                   <input
                     value={field.giftName || ""}
-                    onChange={(e) => onUpdateField(field.id, "giftName", e.target.value)}
+                    onChange={(e) =>
+                      onUpdateField(field.id, "giftName", e.target.value)
+                    }
                     placeholder="Enter gift name"
                     style={{
                       width: "100%",
@@ -408,10 +442,14 @@ function SortableItem({
                   />
                 </Box>
                 <Box>
-                  <Text as="span" variant="bodyMd" fontWeight="bold">Gift Description</Text>
+                  <Text as="span" variant="bodyMd" fontWeight="bold">
+                    Gift Description
+                  </Text>
                   <input
                     value={field.giftDescription || ""}
-                    onChange={(e) => onUpdateField(field.id, "giftDescription", e.target.value)}
+                    onChange={(e) =>
+                      onUpdateField(field.id, "giftDescription", e.target.value)
+                    }
                     placeholder="Enter gift description"
                     style={{
                       width: "100%",
@@ -427,7 +465,9 @@ function SortableItem({
 
             {/* Field styling options - background, border aur text color */}
             <BlockStack gap="300">
-              <Text as="span" variant="bodyMd" fontWeight="bold">Field Styling</Text>
+              <Text as="span" variant="bodyMd" fontWeight="bold">
+                Field Styling
+              </Text>
 
               <InlineStack gap="200" blockAlign="center" wrap={false}>
                 {/* For Submit Button, remove border color option */}
@@ -440,8 +480,12 @@ function SortableItem({
                         <InlineStack gap="200" blockAlign="center">
                           <input
                             type="color"
-                            value={field[colorKey as keyof typeof field] as string}
-                            onChange={(e) => onUpdateField(field.id, colorKey, e.target.value)}
+                            value={
+                              field[colorKey as keyof typeof field] as string
+                            }
+                            onChange={(e) =>
+                              onUpdateField(field.id, colorKey, e.target.value)
+                            }
                             style={colorPickerStyle}
                           />
                           <Text as="span" variant="bodySm">
@@ -453,13 +497,21 @@ function SortableItem({
                   : ["bgColor", "borderColor", "textColor"].map((colorKey) => (
                       <BlockStack key={colorKey} gap="100">
                         <Text as="span" variant="bodySm" fontWeight="bold">
-                          {colorKey === "bgColor" ? "Background" : colorKey === "borderColor" ? "Border" : "Text"}
+                          {colorKey === "bgColor"
+                            ? "Background"
+                            : colorKey === "borderColor"
+                              ? "Border"
+                              : "Text"}
                         </Text>
                         <InlineStack gap="200" blockAlign="center">
                           <input
                             type="color"
-                            value={field[colorKey as keyof typeof field] as string}
-                            onChange={(e) => onUpdateField(field.id, colorKey, e.target.value)}
+                            value={
+                              field[colorKey as keyof typeof field] as string
+                            }
+                            onChange={(e) =>
+                              onUpdateField(field.id, colorKey, e.target.value)
+                            }
                             style={colorPickerStyle}
                           />
                           <Text as="span" variant="bodySm">
@@ -474,13 +526,19 @@ function SortableItem({
             {/* ✅ ANIMATIONS SECTION - Sirf Submit Button ke liye */}
             {field.subtitle === "Submit Button" && (
               <BlockStack gap="300">
-                <Text as="span" variant="bodyMd" fontWeight="bold">Background Gradient</Text>
+                <Text as="span" variant="bodyMd" fontWeight="bold">
+                  Background Gradient
+                </Text>
 
                 <BlockStack gap="100">
-                  <Text as="span" variant="bodySm" fontWeight="bold">Gradient</Text>
+                  <Text as="span" variant="bodySm" fontWeight="bold">
+                    Gradient
+                  </Text>
                   <select
                     value={field.gradient || "none"}
-                    onChange={(e) => onUpdateField(field.id, "gradient", e.target.value)}
+                    onChange={(e) =>
+                      onUpdateField(field.id, "gradient", e.target.value)
+                    }
                     style={{
                       width: "100%",
                       padding: "8px",
@@ -490,24 +548,46 @@ function SortableItem({
                     }}
                   >
                     <option value="none">No Gradient</option>
-                    <option value="linear-gradient(to right, #ff7e5f, #feb47b)">Sunset</option>
-                    <option value="linear-gradient(to right, #4facfe, #00f2fe)">Ocean</option>
-                    <option value="linear-gradient(to right, #43e97b, #38f9d7)">Emerald</option>
-                    <option value="linear-gradient(to right, #fa709a, #fee140)">Sunflower</option>
-                    <option value="linear-gradient(to right, #a8edea, #fed6e3)">Pastel</option>
-                    <option value="linear-gradient(to right, #ff9a9e, #fad0c4)">Pink</option>
-                    <option value="linear-gradient(to right, #ffecd2, #fcb69f)">Peach</option>
-                    <option value="linear-gradient(to right, #a18cd1, #fbc2eb)">Purple</option>
-                    <option value="linear-gradient(to right, #84fab0, #8fd3f4)">Aqua</option>
+                    <option value="linear-gradient(to right, #ff7e5f, #feb47b)">
+                      Sunset
+                    </option>
+                    <option value="linear-gradient(to right, #4facfe, #00f2fe)">
+                      Ocean
+                    </option>
+                    <option value="linear-gradient(to right, #43e97b, #38f9d7)">
+                      Emerald
+                    </option>
+                    <option value="linear-gradient(to right, #fa709a, #fee140)">
+                      Sunflower
+                    </option>
+                    <option value="linear-gradient(to right, #a8edea, #fed6e3)">
+                      Pastel
+                    </option>
+                    <option value="linear-gradient(to right, #ff9a9e, #fad0c4)">
+                      Pink
+                    </option>
+                    <option value="linear-gradient(to right, #ffecd2, #fcb69f)">
+                      Peach
+                    </option>
+                    <option value="linear-gradient(to right, #a18cd1, #fbc2eb)">
+                      Purple
+                    </option>
+                    <option value="linear-gradient(to right, #84fab0, #8fd3f4)">
+                      Aqua
+                    </option>
                   </select>
                 </BlockStack>
 
                 {/* Animation settings for Submit Button */}
                 <BlockStack gap="100">
-                  <Text as="span" variant="bodyMd" fontWeight="bold">Button Animation</Text>
+                  <Text as="span" variant="bodyMd" fontWeight="bold">
+                    Button Animation
+                  </Text>
                   <select
                     value={field.animation || "none"}
-                    onChange={(e) => onUpdateField(field.id, "animation", e.target.value)}
+                    onChange={(e) =>
+                      onUpdateField(field.id, "animation", e.target.value)
+                    }
                     style={{
                       width: "100%",
                       padding: "8px",
@@ -517,8 +597,12 @@ function SortableItem({
                     }}
                   >
                     <option value="none">No Animation</option>
-                    <option value="vibrate-left-right">Vibrate Left-Right</option>
-                    <option value="vibrate-top-bottom">Vibrate Top-Bottom</option>
+                    <option value="vibrate-left-right">
+                      Vibrate Left-Right
+                    </option>
+                    <option value="vibrate-top-bottom">
+                      Vibrate Top-Bottom
+                    </option>
                     <option value="pulse">Pulse</option>
                     <option value="bounce">Bounce</option>
                     <option value="shake">Shake</option>
@@ -536,16 +620,14 @@ function SortableItem({
 
 // ---------- MAIN FORM BUILDER COMPONENT ----------
 export default function FormBuilder() {
- // const shopify = useAppBridge();
-  
+  // const shopify = useAppBridge();
+
   // MAIN FORM BUILDER COMPONENT ke andar - useState ke baad
   const fetcher = useFetcher<typeof loader>();
 
-// Loader data fetch karne ke liye - useEffect mein
-// Load forms from backend on component mount
-// Forms state
-
-
+  // Loader data fetch karne ke liye - useEffect mein
+  // Load forms from backend on component mount
+  // Forms state
 
   // Forms state
   const [forms, setForms] = useState<any[]>([
@@ -672,7 +754,7 @@ export default function FormBuilder() {
           buttonText: "Place Order",
           gradient: "none", // ✅ Added
           animation: "none", // ✅ Added
-        }
+        },
       ],
       settings: {
         formTitle: "Order Now - Cash on Delivery",
@@ -688,108 +770,114 @@ export default function FormBuilder() {
   const [newFormName, setNewFormName] = useState("");
   const [showNewForm, setShowNewForm] = useState(false);
   const [selectedFieldType, setSelectedFieldType] = useState("");
-  const [fieldCategory, setFieldCategory] = useState<"standard" | "custom">("standard");
+  const [fieldCategory, setFieldCategory] = useState<"standard" | "custom">(
+    "standard",
+  );
   const [saveBarVisible, setSaveBarVisible] = useState(false);
   const [showBanner, setShowBanner] = useState(false);
-  const [bannerStatus, setBannerStatus] = useState<"success" | "critical">("success");
+  const [bannerStatus, setBannerStatus] = useState<"success" | "critical">(
+    "success",
+  );
   const [bannerMessage, setBannerMessage] = useState("");
 
-
   // ✅ YE PEHLE SE HAI - Load forms from backend
-useEffect(() => {
-  if (fetcher.state === "idle" && !fetcher.data) {
-    fetcher.load("/app/forms");
-  }
-}, [fetcher]);
+  useEffect(() => {
+    if (fetcher.state === "idle" && !fetcher.data) {
+      fetcher.load("/app/forms");
+    }
+  }, [fetcher]);
 
-// ✅ YE PEHLE SE HAI - Update forms when loaded  
-useEffect(() => {
-  if (fetcher.data) {
-    const data = fetcher.data as any;
-    if (data.success && data.forms && Array.isArray(data.forms)) {
-      setForms(data.forms);
-      if (data.forms.length > 0 && selectedFormId === -1) {
-        setSelectedFormId(data.forms[0].id);
+  // ✅ YE PEHLE SE HAI - Update forms when loaded
+  useEffect(() => {
+    if (fetcher.data) {
+      const data = fetcher.data as any;
+      if (data.success && data.forms && Array.isArray(data.forms)) {
+        setForms(data.forms);
+        if (data.forms.length > 0 && selectedFormId === -1) {
+          setSelectedFormId(data.forms[0].id);
+        }
       }
     }
-  }
-}, [fetcher.data, selectedFormId]);
+  }, [fetcher.data, selectedFormId]);
 
-// ✅ ✅ ✅ YAHAN PAR NAYA USE EFFECT ADD KARO - Save Response Handler
-// ✅ Save response handler - YEH PAKKA KAAM KAREGA
-// ✅ Fixed Save Response Handler - with all dependencies
-useEffect(() => {
-  if (fetcher.state === "idle" && fetcher.data) {
-    console.log("📥 Backend response received:", fetcher.data);
-    
-    const data = fetcher.data as any;
-    
-    if (data.success) {
-      console.log("✅ Save successful:", data.form);
-      
-      setSaveBarVisible(false);
-      setBannerStatus("success");
-      setBannerMessage("Form saved successfully!");
-      setShowBanner(true);
-      
-      // ✅ Update local state with saved form data
-      if (data.form) {
-        setForms(prevForms => {
-          const newForms = [...prevForms];
-          const existingIndex = newForms.findIndex(f => f.id === data.form.id);
-          
-          if (existingIndex !== -1) {
-            console.log("🔄 Updating existing form in local state");
-            newForms[existingIndex] = data.form;
-          } else {
-            console.log("🆕 Adding new form to local state");
-            newForms.push(data.form);
-          }
-          
-          return newForms;
-        });
+  // ✅ ✅ ✅ YAHAN PAR NAYA USE EFFECT ADD KARO - Save Response Handler
+  // ✅ Save response handler - YEH PAKKA KAAM KAREGA
+  // ✅ Fixed Save Response Handler - with all dependencies
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data) {
+      console.log("📥 Backend response received:", fetcher.data);
 
-        // ✅ Update selected form ID if it's a new form
-        // Yeh setSelectedFormId callback mein karo taki selectedFormId dependency na ho
-        setSelectedFormId(prevId => {
-          if (!prevId || prevId === -1) {
-            return data.form.id;
-          }
-          return prevId;
-        });
+      const data = fetcher.data as any;
+
+      if (data.success) {
+        console.log("✅ Save successful:", data.form);
+
+        setSaveBarVisible(false);
+        setBannerStatus("success");
+        setBannerMessage("Form saved successfully!");
+        setShowBanner(true);
+
+        // ✅ Update local state with saved form data
+        if (data.form) {
+          setForms((prevForms) => {
+            const newForms = [...prevForms];
+            const existingIndex = newForms.findIndex(
+              (f) => f.id === data.form.id,
+            );
+
+            if (existingIndex !== -1) {
+              console.log("🔄 Updating existing form in local state");
+              newForms[existingIndex] = data.form;
+            } else {
+              console.log("🆕 Adding new form to local state");
+              newForms.push(data.form);
+            }
+
+            return newForms;
+          });
+
+          // ✅ Update selected form ID if it's a new form
+          // Yeh setSelectedFormId callback mein karo taki selectedFormId dependency na ho
+          setSelectedFormId((prevId) => {
+            if (!prevId || prevId === -1) {
+              return data.form.id;
+            }
+            return prevId;
+          });
+        }
+      } else {
+        console.log("❌ Save failed:", data.error);
+        setBannerStatus("critical");
+        setBannerMessage(data.error || "Error saving form. Please try again.");
+        setShowBanner(true);
       }
-    } else {
-      console.log("❌ Save failed:", data.error);
-      setBannerStatus("critical");
-      setBannerMessage(data.error || "Error saving form. Please try again.");
-      setShowBanner(true);
     }
-  }
-}, [fetcher.state, fetcher.data]); // ✅ Now selectedFormId removed from dependencies
-
-
+  }, [fetcher.state, fetcher.data]); // ✅ Now selectedFormId removed from dependencies
 
   const selectedFormIndex = forms.findIndex((f) => f.id === selectedFormId);
   // 2. ✅ ✅ ✅ YAHAN PAR NAYA CODE ADD KARO - Fix selectedForm Object Structure
-    const selectedForm = selectedFormIndex !== -1 ? forms[selectedFormIndex] : { 
-      id: -1,
-      name: "No Form Selected",
-      fields: [], 
-      settings: {
-        formTitle: "No Form Selected",
-        buttonText: "Submit",
-        primaryColor: "#000000"
-      }
-    };
+  const selectedForm =
+    selectedFormIndex !== -1
+      ? forms[selectedFormIndex]
+      : {
+          id: -1,
+          name: "No Form Selected",
+          fields: [],
+          settings: {
+            formTitle: "No Form Selected",
+            buttonText: "Submit",
+            primaryColor: "#000000",
+          },
+        };
 
-    // 3. ✅ Agar database se aaye form mein settings nahi hai, toh default settings add karo
-    if (selectedFormIndex !== -1 && !selectedForm.settings) {
-      selectedForm.settings = {
-        formTitle: selectedForm.name || "Untitled Form",
-        buttonText: "Submit",
-        primaryColor: "#000000"
-      };
-    }
+  // 3. ✅ Agar database se aaye form mein settings nahi hai, toh default settings add karo
+  if (selectedFormIndex !== -1 && !selectedForm.settings) {
+    selectedForm.settings = {
+      formTitle: selectedForm.name || "Untitled Form",
+      buttonText: "Submit",
+      primaryColor: "#000000",
+    };
+  }
 
   // Field types
   const standardFieldTypes = [
@@ -829,7 +917,10 @@ useEffect(() => {
   // Handlers
   const handleCategoryChange = (category: "standard" | "custom") => {
     setFieldCategory(category);
-    const firstOption = category === "standard" ? standardFieldTypes[0].value : customFieldTypes[0].value;
+    const firstOption =
+      category === "standard"
+        ? standardFieldTypes[0].value
+        : customFieldTypes[0].value;
     setSelectedFieldType(firstOption);
   };
 
@@ -852,7 +943,9 @@ useEffect(() => {
 
   const handleDelete = (id: number) => {
     const updatedForms = [...forms];
-    updatedForms[selectedFormIndex].fields = updatedForms[selectedFormIndex].fields.filter((f: any) => f.id !== id);
+    updatedForms[selectedFormIndex].fields = updatedForms[
+      selectedFormIndex
+    ].fields.filter((f: any) => f.id !== id);
     setForms(updatedForms);
     setSaveBarVisible(true);
   };
@@ -863,9 +956,9 @@ useEffect(() => {
 
   const handleUpdateField = (id: number, key: string, value: any) => {
     const updatedForms = [...forms];
-    updatedForms[selectedFormIndex].fields = updatedForms[selectedFormIndex].fields.map((f: any) =>
-      f.id === id ? { ...f, [key]: value } : f
-    );
+    updatedForms[selectedFormIndex].fields = updatedForms[
+      selectedFormIndex
+    ].fields.map((f: any) => (f.id === id ? { ...f, [key]: value } : f));
     setForms(updatedForms);
     setSaveBarVisible(true);
   };
@@ -889,7 +982,9 @@ useEffect(() => {
         case "city":
           newField = {
             id: newId,
-            title: selectedFieldType.charAt(0).toUpperCase() + selectedFieldType.slice(1),
+            title:
+              selectedFieldType.charAt(0).toUpperCase() +
+              selectedFieldType.slice(1),
             subtitle: selectedFieldType,
             icon: TextTitleIcon,
             required: false,
@@ -982,7 +1077,9 @@ useEffect(() => {
         default:
           newField = {
             id: newId,
-            title: selectedFieldType.charAt(0).toUpperCase() + selectedFieldType.slice(1),
+            title:
+              selectedFieldType.charAt(0).toUpperCase() +
+              selectedFieldType.slice(1),
             subtitle: selectedFieldType,
             icon: TextTitleIcon,
             required: false,
@@ -1071,7 +1168,9 @@ useEffect(() => {
         default:
           newField = {
             id: newId,
-            title: selectedFieldType.charAt(0).toUpperCase() + selectedFieldType.slice(1),
+            title:
+              selectedFieldType.charAt(0).toUpperCase() +
+              selectedFieldType.slice(1),
             subtitle: selectedFieldType,
             icon: TextTitleIcon,
             required: false,
@@ -1092,133 +1191,137 @@ useEffect(() => {
   };
 
   const handleFormSettingsChange = (key: string, value: any) => {
-  const updatedForms = [...forms];
-  
-  // ✅ Ensure settings object exists
-  if (!updatedForms[selectedFormIndex].settings) {
-    updatedForms[selectedFormIndex].settings = {
-      formTitle: updatedForms[selectedFormIndex].name || "Untitled Form",
-      buttonText: "Submit",
-      primaryColor: "#000000"
-    };
-  }
-  
-  updatedForms[selectedFormIndex].settings[key] = value;
+    const updatedForms = [...forms];
 
-  if (key === "formTitle") {
-    updatedForms[selectedFormIndex].fields = updatedForms[selectedFormIndex].fields.map((f: any) =>
-      f.subtitle === "Form-Title" ? { ...f, titleText: value } : f
-    );
-  }
-
-  if (key === "buttonText" || key === "primaryColor") {
-    updatedForms[selectedFormIndex].fields = updatedForms[selectedFormIndex].fields.map((f: any) => {
-      if (f.subtitle === "Submit Button") {
-        return {
-          ...f,
-          buttonText: key === "buttonText" ? value : f.buttonText,
-          bgColor: key === "primaryColor" ? value : f.bgColor,
-        };
-      }
-      return f;
-    });
-  }
-
-  setForms(updatedForms);
-  setSaveBarVisible(true);
-};
-
-  const handleAddNewForm = () => {
-  if (!newFormName.trim()) return;
-  
-  // ✅ Use timestamp as numeric ID instead of string
-  const newId = Date.now(); // This will be a number
-  
-  setForms((prev) => [
-    ...prev,
-    {
-      id: newId, // numeric ID
-      name: newFormName,
-      fields: [],
-      settings: {
-        formTitle: newFormName,
+    // ✅ Ensure settings object exists
+    if (!updatedForms[selectedFormIndex].settings) {
+      updatedForms[selectedFormIndex].settings = {
+        formTitle: updatedForms[selectedFormIndex].name || "Untitled Form",
         buttonText: "Submit",
         primaryColor: "#000000",
+      };
+    }
+
+    updatedForms[selectedFormIndex].settings[key] = value;
+
+    if (key === "formTitle") {
+      updatedForms[selectedFormIndex].fields = updatedForms[
+        selectedFormIndex
+      ].fields.map((f: any) =>
+        f.subtitle === "Form-Title" ? { ...f, titleText: value } : f,
+      );
+    }
+
+    if (key === "buttonText" || key === "primaryColor") {
+      updatedForms[selectedFormIndex].fields = updatedForms[
+        selectedFormIndex
+      ].fields.map((f: any) => {
+        if (f.subtitle === "Submit Button") {
+          return {
+            ...f,
+            buttonText: key === "buttonText" ? value : f.buttonText,
+            bgColor: key === "primaryColor" ? value : f.bgColor,
+          };
+        }
+        return f;
+      });
+    }
+
+    setForms(updatedForms);
+    setSaveBarVisible(true);
+  };
+
+  const handleAddNewForm = () => {
+    if (!newFormName.trim()) return;
+
+    // ✅ Use timestamp as numeric ID instead of string
+    const newId = Date.now(); // This will be a number
+
+    setForms((prev) => [
+      ...prev,
+      {
+        id: newId, // numeric ID
+        name: newFormName,
+        fields: [],
+        settings: {
+          formTitle: newFormName,
+          buttonText: "Submit",
+          primaryColor: "#000000",
+        },
       },
-    },
-  ]);
-  
-  setSelectedFormId(newId); // ✅ Now it's number, no error
-  setNewFormName("");
-  setShowNewForm(false);
-  setSaveBarVisible(true);
-};
+    ]);
+
+    setSelectedFormId(newId); // ✅ Now it's number, no error
+    setNewFormName("");
+    setShowNewForm(false);
+    setSaveBarVisible(true);
+  };
 
   const handleDuplicateForm = () => {
-  // ✅ Use timestamp as numeric ID
-  const newId = Date.now(); // This will be a number
-  
-  // Create deep copy of selected form
-  const copy = JSON.parse(JSON.stringify(selectedForm));
-  copy.id = newId; // numeric ID
-  copy.name = selectedForm.name + " (copy)";
-  
-  setForms((prev) => [...prev, copy]);
-  setSelectedFormId(newId); // ✅ Now it's number, no error
-  setSaveBarVisible(true);
-};
+    // ✅ Use timestamp as numeric ID
+    const newId = Date.now(); // This will be a number
+
+    // Create deep copy of selected form
+    const copy = JSON.parse(JSON.stringify(selectedForm));
+    copy.id = newId; // numeric ID
+    copy.name = selectedForm.name + " (copy)";
+
+    setForms((prev) => [...prev, copy]);
+    setSelectedFormId(newId); // ✅ Now it's number, no error
+    setSaveBarVisible(true);
+  };
 
   // REPLACE existing handleDeleteForm function with this:
 
-const handleDeleteForm = async (id: string | number) => {
-  try {
-    // Convert to number if it's a string
-    const numericId = typeof id === 'string' ? Number(id) : id;
-    
-    if (isNaN(numericId)) {
-      console.error("❌ Invalid form ID for deletion:", id);
-      return;
-    }
+  const handleDeleteForm = async (id: string | number) => {
+    try {
+      // Convert to number if it's a string
+      const numericId = typeof id === "string" ? Number(id) : id;
 
-    // Backend delete request using fetcher
-    const payload = {
-      action: "delete",
-      formId: numericId // Send as number
-    };
-
-    fetcher.submit(JSON.stringify(payload), {
-      method: "POST",
-      encType: "application/json",
-    });
-
-    // Local state update immediately for better UX
-    setForms((prev) => prev.filter((f) => f.id !== numericId));
-    
-    // Set to default form if current form is being deleted
-    if (selectedFormId === numericId && forms.length > 0) {
-      const remainingForms = forms.filter((f) => f.id !== numericId);
-      if (remainingForms.length > 0) {
-        setSelectedFormId(remainingForms[0].id);
-      } else {
-        setSelectedFormId(0);
+      if (isNaN(numericId)) {
+        console.error("❌ Invalid form ID for deletion:", id);
+        return;
       }
-    }
-    
-    setSaveBarVisible(true);
-    
-  } catch (error) {
-    console.error("❌ Error deleting form:", error);
-    setBannerStatus("critical");
-    setBannerMessage("Error deleting form. Please try again.");
-    setShowBanner(true);
-  }
-};
-  // Delete form ke liye new function
 
+      // Backend delete request using fetcher
+      const payload = {
+        action: "delete",
+        formId: numericId, // Send as number
+      };
+
+      fetcher.submit(JSON.stringify(payload), {
+        method: "POST",
+        encType: "application/json",
+      });
+
+      // Local state update immediately for better UX
+      setForms((prev) => prev.filter((f) => f.id !== numericId));
+
+      // Set to default form if current form is being deleted
+      if (selectedFormId === numericId && forms.length > 0) {
+        const remainingForms = forms.filter((f) => f.id !== numericId);
+        if (remainingForms.length > 0) {
+          setSelectedFormId(remainingForms[0].id);
+        } else {
+          setSelectedFormId(0);
+        }
+      }
+
+      setSaveBarVisible(true);
+    } catch (error) {
+      console.error("❌ Error deleting form:", error);
+      setBannerStatus("critical");
+      setBannerMessage("Error deleting form. Please try again.");
+      setShowBanner(true);
+    }
+  };
+  // Delete form ke liye new function
 
   const changeQuantity = (fieldId: number, delta: number) => {
     const updatedForms = [...forms];
-    const field = updatedForms[selectedFormIndex].fields.find((f: any) => f.id === fieldId);
+    const field = updatedForms[selectedFormIndex].fields.find(
+      (f: any) => f.id === fieldId,
+    );
     if (field && typeof field.quantity === "number") {
       field.quantity = Math.max(0, field.quantity + delta);
       setForms(updatedForms);
@@ -1226,94 +1329,88 @@ const handleDeleteForm = async (id: string | number) => {
     }
   };
 
-
-
   // ✅ BACKEND INTEGRATION - Save form using Remix action
-const handleSave = async () => {
-  try {
-    console.log("💾 Save button clicked");
-    console.log("📋 Selected Form ID:", selectedFormId);
+  const handleSave = async () => {
+    try {
+      console.log("💾 Save button clicked");
+      console.log("📋 Selected Form ID:", selectedFormId);
 
-    // Check if any form is selected
-    if (selectedFormIndex === -1) {
+      // Check if any form is selected
+      if (selectedFormIndex === -1) {
+        setBannerStatus("critical");
+        setBannerMessage("Please select a form to save.");
+        setShowBanner(true);
+        return;
+      }
+
+      const selectedForm = forms[selectedFormIndex];
+      console.log("🎯 Form to save:", selectedForm);
+
+      // ✅ SAFE settings access
+      const settings = selectedForm.settings || {
+        formTitle: selectedForm.name || "Untitled Form",
+        buttonText: "Submit",
+        primaryColor: "#000000",
+      };
+
+      // Temporary sessionId for testing
+      const sessionId = "offline_usama351.myshopify.com";
+
+      // 🛠️ FIX: Proper formId handling
+      let formId = null;
+
+      if (selectedForm.id && selectedForm.id !== -1 && selectedForm.id !== 0) {
+        formId = Number(selectedForm.id);
+        console.log("🔄 Will UPDATE form with ID:", formId);
+      } else {
+        console.log("🆕 Will CREATE new form");
+      }
+
+      const payload = {
+        formId,
+        formName: settings.formTitle, // ✅ SAFE ACCESS
+        buttonText: settings.buttonText, // ✅ SAFE ACCESS
+        primaryColor: settings.primaryColor, // ✅ SAFE ACCESS
+        fields: selectedForm.fields || [],
+        sessionId,
+      };
+
+      console.log("📤 Sending payload to backend:", payload);
+
+      // Use fetcher to call the backend action
+      fetcher.submit(JSON.stringify(payload), {
+        method: "POST",
+        encType: "application/json",
+      });
+
+      console.log("⏳ Waiting for backend response...");
+    } catch (error) {
+      console.error("❌ Error saving form:", error);
       setBannerStatus("critical");
-      setBannerMessage("Please select a form to save.");
+      setBannerMessage("Error saving form. Please try again.");
       setShowBanner(true);
-      return;
     }
-
-    const selectedForm = forms[selectedFormIndex];
-    console.log("🎯 Form to save:", selectedForm);
-
-    // ✅ SAFE settings access
-    const settings = selectedForm.settings || {
-      formTitle: selectedForm.name || "Untitled Form",
-      buttonText: "Submit",
-      primaryColor: "#000000"
-    };
-
-    // Temporary sessionId for testing
-    const sessionId = "offline_usama351.myshopify.com";
-
-    // 🛠️ FIX: Proper formId handling
-    let formId = null;
-    
-    if (selectedForm.id && selectedForm.id !== -1 && selectedForm.id !== 0) {
-      formId = Number(selectedForm.id);
-      console.log("🔄 Will UPDATE form with ID:", formId);
-    } else {
-      console.log("🆕 Will CREATE new form");
-    }
-
-    const payload = {
-      formId,
-      formName: settings.formTitle, // ✅ SAFE ACCESS
-      buttonText: settings.buttonText, // ✅ SAFE ACCESS  
-      primaryColor: settings.primaryColor, // ✅ SAFE ACCESS
-      fields: selectedForm.fields || [],
-      sessionId,
-    };
-
-    console.log("📤 Sending payload to backend:", payload);
-
-    // Use fetcher to call the backend action
-    fetcher.submit(JSON.stringify(payload), {
-      method: "POST",
-      encType: "application/json",
-    });
-
-    console.log("⏳ Waiting for backend response...");
-    
-  } catch (error) {
-    console.error("❌ Error saving form:", error);
-    setBannerStatus("critical");
-    setBannerMessage("Error saving form. Please try again.");
-    setShowBanner(true);
-  }
-};
-
-
-
+  };
 
   // Save response handle karne ke liye
-    useEffect(() => {
-      if (fetcher.data) {
-        if (fetcher.data.success) {
-          setSaveBarVisible(false);
-          setBannerStatus("success");
-          setBannerMessage("Form saved successfully!");
-          setShowBanner(true);
-        } else {
-          setBannerStatus("critical");
-          setBannerMessage(
-            "error" in fetcher.data
-              ? (fetcher.data as { error?: string }).error || "Error saving form"
-              : "Error saving form"
-          );
-          setShowBanner(true);
-        }
+  useEffect(() => {
+    if (fetcher.data) {
+      if (fetcher.data.success) {
+        setSaveBarVisible(false);
+        setBannerStatus("success");
+        setBannerMessage("Form saved successfully!");
+        setShowBanner(true);
+      } else {
+        setBannerStatus("critical");
+        setBannerMessage(
+          "error" in fetcher.data
+            ? (fetcher.data as { error?: string }).error || "Error saving form"
+            : "Error saving form",
+        );
+        setShowBanner(true);
       }
-    }, [fetcher.data]);
+    }
+  }, [fetcher.data]);
 
   const handleDiscard = () => {
     setSaveBarVisible(false);
@@ -1325,74 +1422,82 @@ const handleSave = async () => {
 
   // Width style helper
   // Helper functions component ke andar add karo
-const getWidthStyle = (width: string) => {
-  switch (width) {
-    case "full": return { width: "100%" };
-    case "half": return { width: "48%" };
-    case "third": return { width: "31%" };
-    default: return { width: "100%" };
-  }
-};
+  const getWidthStyle = (width: string) => {
+    switch (width) {
+      case "full":
+        return { width: "100%" };
+      case "half":
+        return { width: "48%" };
+      case "third":
+        return { width: "31%" };
+      default:
+        return { width: "100%" };
+    }
+  };
 
-const getInputType = (subtitle: string) => {
-  switch (subtitle) {
-    case "email": return "email";
-    case "phone": return "tel";
-    case "number": return "number";
-    case "date": return "date";
-    default: return "text";
-  }
-};
+  const getInputType = (subtitle: string) => {
+    switch (subtitle) {
+      case "email":
+        return "email";
+      case "phone":
+        return "tel";
+      case "number":
+        return "number";
+      case "date":
+        return "date";
+      default:
+        return "text";
+    }
+  };
 
-const quantityButtonStyle = {
-  backgroundColor: "#f3f4f6",
-  border: "1px solid #d1d5db",
-  color: "#374151",
-  borderRadius: "4px",
-  width: "30px",
-  height: "30px",
-  cursor: "pointer",
-  fontSize: "16px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center"
-};
+  const quantityButtonStyle = {
+    backgroundColor: "#f3f4f6",
+    border: "1px solid #d1d5db",
+    color: "#374151",
+    borderRadius: "4px",
+    width: "30px",
+    height: "30px",
+    cursor: "pointer",
+    fontSize: "16px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  };
 
-// Get animation style based on selected animation
-const getAnimationStyle = (animation: string) => {
-  switch (animation) {
-    case "vibrate-left-right":
-      return { animation: "vibrateLeftRight 0.5s infinite" };
-    case "vibrate-top-bottom":
-      return { animation: "vibrateTopBottom 0.5s infinite" };
-    case "pulse":
-      return { animation: "pulse 2s infinite" };
-    case "bounce":
-      return { animation: "bounce 1s infinite" };
-    case "shake":
-      return { animation: "shake 0.5s infinite" };
-    case "flash":
-      return { animation: "flash 1s infinite" };
-    default:
-      return {};
-  }
-};
-// Add these console logs to track state changes
-console.log("🔍 Current State:", {
-  formsCount: forms.length,
-  selectedFormId,
-  selectedFormIndex, 
-  saveBarVisible,
-  fetcherState: fetcher.state,
-  hasFetcherData: !!fetcher.data
-});
-
+  // Get animation style based on selected animation
+  const getAnimationStyle = (animation: string) => {
+    switch (animation) {
+      case "vibrate-left-right":
+        return { animation: "vibrateLeftRight 0.5s infinite" };
+      case "vibrate-top-bottom":
+        return { animation: "vibrateTopBottom 0.5s infinite" };
+      case "pulse":
+        return { animation: "pulse 2s infinite" };
+      case "bounce":
+        return { animation: "bounce 1s infinite" };
+      case "shake":
+        return { animation: "shake 0.5s infinite" };
+      case "flash":
+        return { animation: "flash 1s infinite" };
+      default:
+        return {};
+    }
+  };
+  // Add these console logs to track state changes
+  console.log("🔍 Current State:", {
+    formsCount: forms.length,
+    selectedFormId,
+    selectedFormIndex,
+    saveBarVisible,
+    fetcherState: fetcher.state,
+    hasFetcherData: !!fetcher.data,
+  });
 
   return (
     <Page fullWidth>
       {/* CSS Animations component ke return statement mein add karo*/}
-<style>
-  {`
+      <style>
+        {`
     @keyframes vibrateLeftRight {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-5px); }
@@ -1426,7 +1531,7 @@ console.log("🔍 Current State:", {
       50% { opacity: 0.7; }
     }
   `}
-</style>
+      </style>
       <TitleBar title="Form Builder" />
 
       {showBanner && (
@@ -1441,16 +1546,30 @@ console.log("🔍 Current State:", {
       <Box paddingBlockStart="0" padding="200">
         <InlineStack align="space-between" blockAlign="center">
           <BlockStack gap="0">
-            <Text as="p" variant="headingXl">Form Builder</Text>
+            <Text as="p" variant="headingXl">
+              Form Builder
+            </Text>
             <Text as="p" variant="bodyMd">
-              Design and customize your COD order forms with drag-and-drop simplicity.
+              Design and customize your COD order forms with drag-and-drop
+              simplicity.
             </Text>
           </BlockStack>
           <InlineStack gap="200">
-            <Button icon={ViewIcon} variant="secondary" size="medium" onClick={handlePreview}>
+            <Button
+              icon={ViewIcon}
+              variant="secondary"
+              size="medium"
+              onClick={handlePreview}
+            >
               Preview
             </Button>
-            <Button icon={SaveIcon} variant="primary" size="medium" tone="success" onClick={handleSave}>
+            <Button
+              icon={SaveIcon}
+              variant="primary"
+              size="medium"
+              tone="success"
+              onClick={handleSave}
+            >
               Save Form
             </Button>
           </InlineStack>
@@ -1517,172 +1636,208 @@ console.log("🔍 Current State:", {
        */}
 
       {/* ---------- Fields + Preview Section ---------- */}
-          <Box padding="300">
-            <InlineStack gap="1000" align="start" wrap={false}>
-              {/* Left: Fields + Settings - Width 50% */}
-              <Box width="50%">
-                <Card>
-                  <Box padding="200">
-                    <Text as="p" variant="headingXl">Form Fields</Text>
-                    <Text as="p" variant="bodyMd">
-                      Drag and drop to reorder fields. Click settings to customize.
-                    </Text>
-                  </Box>
-
-                  <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragEnd={handleDragEnd}
-                  >
-                    <SortableContext
-                      items={selectedForm.fields.map((f: any) => f.id)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      <BlockStack gap="500">
-                        {selectedForm.fields.map((field: any) => (
-                          <SortableItem
-                            key={field.id}
-                            field={field}
-                            onDelete={handleDelete}
-                            onToggleSettings={handleToggleSettings}
-                            onUpdateField={handleUpdateField}
-                            activeSettingsId={activeSettingsId}
-                          />
-                        ))}
-                      </BlockStack>
-                    </SortableContext>
-                  </DndContext>
-
-                  {/* Add New Field */}
-                  <Box padding="200">
-                    <Card>
-                      <BlockStack gap="400">
-                        <Text as="p" variant="headingMd">Add New Field</Text>
-
-                        <ButtonGroup>
-                          <Button
-                            pressed={fieldCategory === "standard"}
-                            onClick={() => handleCategoryChange("standard")}
-                          >
-                            Standard Fields
-                          </Button>
-                          <Button
-                            pressed={fieldCategory === "custom"}
-                            onClick={() => handleCategoryChange("custom")}
-                          >
-                            Custom Fields
-                          </Button>
-                        </ButtonGroup>
-
-                        <InlineStack gap="400" blockAlign="end">
-                          <Box width="70%">
-                            <Select
-                              label="Select field type"
-                              labelHidden
-                              options={
-                                fieldCategory === "standard"
-                                  ? standardFieldTypes
-                                  : customFieldTypes
-                              }
-                              onChange={(value) => setSelectedFieldType(value)}
-                              value={selectedFieldType}
-                            />
-                          </Box>
-                          <Button
-                            variant="primary"
-                            onClick={addNewField}
-                            disabled={!selectedFieldType}
-                          >
-                            Add Field
-                          </Button>
-                        </InlineStack>
-                      </BlockStack>
-                    </Card>
-                  </Box>
-                </Card>
-
-                {/* Form Settings */}
-              <Box paddingBlockStart="400">
-                <Card>
-                  <Box padding="200">
-                    <Text variant="headingXl" as="span">Form Settings</Text>
-                  </Box>
-                  <Card>
-                    <BlockStack gap="400">
-                      <TextField
-                        label="Form Title"
-                        value={selectedForm.settings?.formTitle || selectedForm.name || "Untitled Form"} 
-                        onChange={(value: string) => handleFormSettingsChange("formTitle", value)}
-                        autoComplete="off"
-                      />
-
-                      <TextField
-                        label="Button Text"
-                        value={selectedForm.settings?.buttonText || "Submit"} 
-                        onChange={(value: string) => handleFormSettingsChange("buttonText", value)}
-                        autoComplete="off"
-                      />
-
-                      <Box>
-                        <Text as="span" variant="bodyMd" fontWeight="bold">
-                          Primary Color
-                        </Text>
-                        <InlineStack gap="400" blockAlign="center">
-                          <input
-                            type="color"
-                            value={selectedForm.settings?.primaryColor || "#000000"} 
-                            onChange={(e) =>
-                              handleFormSettingsChange("primaryColor", e.target.value)
-                            }
-                            style={{
-                              width: "50px",
-                              height: "30px",
-                              borderRadius: "4px",
-                              border: "1px solid #d1d5db",
-                            }}
-                          />
-                          <Text as="span" variant="bodyMd">
-                            {selectedForm.settings?.primaryColor || "#000000"} {/* ✅ SAFE ACCESS */}
-                          </Text>
-                        </InlineStack>
-                      </Box>
-                    </BlockStack>
-                  </Card>
-                </Card>
-              </Box>
-               
-              </Box>
-
-              {/* ---------- Live Preview Section (RIGHT SIDE) */}
-            <Box width="50%">
+      <Box padding="300">
+        <InlineStack gap="1000" align="start" wrap={false}>
+          {/* Left: Fields + Settings - Width 50% */}
+          <Box width="50%">
             <Card>
               <Box padding="200">
-                <Text variant="headingXl" as="h4">Live Preview</Text>
+                <Text as="p" variant="headingXl">
+                  Form Fields
+                </Text>
+                <Text as="p" variant="bodyMd">
+                  Drag and drop to reorder fields. Click settings to customize.
+                </Text>
+              </Box>
+
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={selectedForm.fields.map((f: any) => f.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <BlockStack gap="500">
+                    {selectedForm.fields.map((field: any) => (
+                      <SortableItem
+                        key={field.id}
+                        field={field}
+                        onDelete={handleDelete}
+                        onToggleSettings={handleToggleSettings}
+                        onUpdateField={handleUpdateField}
+                        activeSettingsId={activeSettingsId}
+                      />
+                    ))}
+                  </BlockStack>
+                </SortableContext>
+              </DndContext>
+
+              {/* Add New Field */}
+              <Box padding="200">
+                <Card>
+                  <BlockStack gap="400">
+                    <Text as="p" variant="headingMd">
+                      Add New Field
+                    </Text>
+
+                    <ButtonGroup>
+                      <Button
+                        pressed={fieldCategory === "standard"}
+                        onClick={() => handleCategoryChange("standard")}
+                      >
+                        Standard Fields
+                      </Button>
+                      <Button
+                        pressed={fieldCategory === "custom"}
+                        onClick={() => handleCategoryChange("custom")}
+                      >
+                        Custom Fields
+                      </Button>
+                    </ButtonGroup>
+
+                    <InlineStack gap="400" blockAlign="end">
+                      <Box width="70%">
+                        <Select
+                          label="Select field type"
+                          labelHidden
+                          options={
+                            fieldCategory === "standard"
+                              ? standardFieldTypes
+                              : customFieldTypes
+                          }
+                          onChange={(value) => setSelectedFieldType(value)}
+                          value={selectedFieldType}
+                        />
+                      </Box>
+                      <Button
+                        variant="primary"
+                        onClick={addNewField}
+                        disabled={!selectedFieldType}
+                      >
+                        Add Field
+                      </Button>
+                    </InlineStack>
+                  </BlockStack>
+                </Card>
+              </Box>
+            </Card>
+
+            {/* Form Settings */}
+            <Box paddingBlockStart="400">
+              <Card>
+                <Box padding="200">
+                  <Text variant="headingXl" as="span">
+                    Form Settings
+                  </Text>
+                </Box>
+                <Card>
+                  <BlockStack gap="400">
+                    <TextField
+                      label="Form Title"
+                      value={
+                        selectedForm.settings?.formTitle ||
+                        selectedForm.name ||
+                        "Untitled Form"
+                      }
+                      onChange={(value: string) =>
+                        handleFormSettingsChange("formTitle", value)
+                      }
+                      autoComplete="off"
+                    />
+
+                    <TextField
+                      label="Button Text"
+                      value={selectedForm.settings?.buttonText || "Submit"}
+                      onChange={(value: string) =>
+                        handleFormSettingsChange("buttonText", value)
+                      }
+                      autoComplete="off"
+                    />
+
+                    <Box>
+                      <Text as="span" variant="bodyMd" fontWeight="bold">
+                        Primary Color
+                      </Text>
+                      <InlineStack gap="400" blockAlign="center">
+                        <input
+                          type="color"
+                          value={
+                            selectedForm.settings?.primaryColor || "#000000"
+                          }
+                          onChange={(e) =>
+                            handleFormSettingsChange(
+                              "primaryColor",
+                              e.target.value,
+                            )
+                          }
+                          style={{
+                            width: "50px",
+                            height: "30px",
+                            borderRadius: "4px",
+                            border: "1px solid #d1d5db",
+                          }}
+                        />
+                        <Text as="span" variant="bodyMd">
+                          {selectedForm.settings?.primaryColor || "#000000"}{" "}
+                          {/* ✅ SAFE ACCESS */}
+                        </Text>
+                      </InlineStack>
+                    </Box>
+                  </BlockStack>
+                </Card>
+              </Card>
+            </Box>
+          </Box>
+
+          {/* ---------- Live Preview Section (RIGHT SIDE) */}
+          <Box width="50%">
+            <Card>
+              <Box padding="200">
+                <Text variant="headingXl" as="h4">
+                  Live Preview
+                </Text>
                 <Text as="p" variant="bodyMd" tone="subdued">
                   See how your form looks to customers.
                 </Text>
               </Box>
 
-              <Scrollable shadow style={{ maxHeight: "700px", overflowY: "auto" }}>
+              <Scrollable
+                shadow
+                style={{ maxHeight: "700px", overflowY: "auto" }}
+              >
                 <Box padding="200">
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "15px" }}>
+                  <div
+                    style={{ display: "flex", flexWrap: "wrap", gap: "15px" }}
+                  >
                     {selectedForm.fields.map((field: any) => {
-                      
                       // 1. Form Title Field
                       if (field.subtitle === "Form-Title") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
-                            <div style={{
-                              textAlign: "center",
-                              backgroundColor: field.bgColor,
-                              color: field.textColor,
-                              padding: "20px",
-                              borderRadius: "8px",
-                              border: `1px solid ${field.borderColor}`,
-                              marginBottom: "15px"
-                            }}>
-                              <h2 style={{ margin: 0, fontSize: field.fontSize || "24px" }}>
-                                {field.titleText || "Order Now - Cash on Delivery"}
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
+                            <div
+                              style={{
+                                textAlign: "center",
+                                backgroundColor: field.bgColor,
+                                color: field.textColor,
+                                padding: "20px",
+                                borderRadius: "8px",
+                                border: `1px solid ${field.borderColor}`,
+                                marginBottom: "15px",
+                              }}
+                            >
+                              <h2
+                                style={{
+                                  margin: 0,
+                                  fontSize: field.fontSize || "24px",
+                                }}
+                              >
+                                {field.titleText ||
+                                  "Order Now - Cash on Delivery"}
                               </h2>
                             </div>
                           </div>
@@ -1692,29 +1847,72 @@ console.log("🔍 Current State:", {
                       // 2. Product Section
                       if (field.subtitle === "product") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
-                            <div style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "15px",
-                              backgroundColor: field.bgColor,
-                              border: `1px solid ${field.borderColor}`,
-                              color: field.textColor,
-                              padding: "15px",
-                              borderRadius: "8px",
-                              marginBottom: "15px"
-                            }}>
-                              <img src="https://placedog.net/80/80" alt="Product" style={{ borderRadius: "6px" }} />
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "15px",
+                                backgroundColor: field.bgColor,
+                                border: `1px solid ${field.borderColor}`,
+                                color: field.textColor,
+                                padding: "15px",
+                                borderRadius: "8px",
+                                marginBottom: "15px",
+                              }}
+                            >
+                              <img
+                                src="https://placedog.net/80/80"
+                                alt="Product"
+                                style={{ borderRadius: "6px" }}
+                              />
                               <div style={{ flex: 1 }}>
-                                <h4 style={{ margin: "0 0 5px 0" }}>{field.productName}</h4>
+                                <h4 style={{ margin: "0 0 5px 0" }}>
+                                  {field.productName}
+                                </h4>
                                 <p style={{ margin: "0 0 10px 0" }}>
-                                  <span style={{ color: "#008060", fontWeight: "bold" }}>{field.price}</span>{" "}
-                                  <span style={{ textDecoration: "line-through", opacity: 0.7 }}>{field.originalPrice}</span>
+                                  <span
+                                    style={{
+                                      color: "#008060",
+                                      fontWeight: "bold",
+                                    }}
+                                  >
+                                    {field.price}
+                                  </span>{" "}
+                                  <span
+                                    style={{
+                                      textDecoration: "line-through",
+                                      opacity: 0.7,
+                                    }}
+                                  >
+                                    {field.originalPrice}
+                                  </span>
                                 </p>
-                                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                                  <button onClick={() => changeQuantity(field.id, -1)} style={quantityButtonStyle}>-</button>
-                                  <span style={{ fontWeight: "bold" }}>{field.quantity}</span>
-                                  <button onClick={() => changeQuantity(field.id, 1)} style={quantityButtonStyle}>+</button>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "10px",
+                                  }}
+                                >
+                                  <button
+                                    onClick={() => changeQuantity(field.id, -1)}
+                                    style={quantityButtonStyle}
+                                  >
+                                    -
+                                  </button>
+                                  <span style={{ fontWeight: "bold" }}>
+                                    {field.quantity}
+                                  </span>
+                                  <button
+                                    onClick={() => changeQuantity(field.id, 1)}
+                                    style={quantityButtonStyle}
+                                  >
+                                    +
+                                  </button>
                                 </div>
                               </div>
                             </div>
@@ -1725,18 +1923,26 @@ console.log("🔍 Current State:", {
                       // 3. Quantity Offer
                       if (field.subtitle === "Quantity Offer") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
-                            <div style={{
-                              backgroundColor: field.bgColor,
-                              border: `1px solid ${field.borderColor}`,
-                              color: field.textColor,
-                              padding: "15px",
-                              borderRadius: "8px",
-                              textAlign: "center",
-                              fontWeight: "bold",
-                              marginBottom: "15px"
-                            }}>
-                              <p style={{ margin: 0 }}>{field.offerText || "Buy 2+ items and save 15%!"}</p>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
+                            <div
+                              style={{
+                                backgroundColor: field.bgColor,
+                                border: `1px solid ${field.borderColor}`,
+                                color: field.textColor,
+                                padding: "15px",
+                                borderRadius: "8px",
+                                textAlign: "center",
+                                fontWeight: "bold",
+                                marginBottom: "15px",
+                              }}
+                            >
+                              <p style={{ margin: 0 }}>
+                                {field.offerText ||
+                                  "Buy 2+ items and save 15%!"}
+                              </p>
                             </div>
                           </div>
                         );
@@ -1745,34 +1951,57 @@ console.log("🔍 Current State:", {
                       // 4. Free Gift
                       if (field.subtitle === "Free Gift") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
-                            <div style={{
-                              backgroundColor: field.bgColor,
-                              border: `1px solid ${field.borderColor}`,
-                              color: field.textColor,
-                              padding: "15px",
-                              borderRadius: "8px",
-                              textAlign: "center",
-                              marginBottom: "15px"
-                            }}>
-                              <h4 style={{ margin: "0 0 5px 0" }}>{field.giftName || "Free Gift: Carrying Case"}</h4>
-                              <p style={{ margin: 0 }}>{field.giftDescription || "With any purchase"}</p>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
+                            <div
+                              style={{
+                                backgroundColor: field.bgColor,
+                                border: `1px solid ${field.borderColor}`,
+                                color: field.textColor,
+                                padding: "15px",
+                                borderRadius: "8px",
+                                textAlign: "center",
+                                marginBottom: "15px",
+                              }}
+                            >
+                              <h4 style={{ margin: "0 0 5px 0" }}>
+                                {field.giftName || "Free Gift: Carrying Case"}
+                              </h4>
+                              <p style={{ margin: 0 }}>
+                                {field.giftDescription || "With any purchase"}
+                              </p>
                             </div>
                           </div>
                         );
                       }
 
                       // 5. Standard Input Fields (text, email, phone, textarea, number, date)
-                      if (["text", "email", "phone", "textarea", "number", "date"].includes(field.subtitle)) {
+                      if (
+                        [
+                          "text",
+                          "email",
+                          "phone",
+                          "textarea",
+                          "number",
+                          "date",
+                        ].includes(field.subtitle)
+                      ) {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div style={{ marginBottom: "15px" }}>
-                              <label style={{ 
-                                color: field.textColor, 
-                                display: "block", 
-                                marginBottom: "5px",
-                                fontWeight: "bold"
-                              }}>
+                              <label
+                                style={{
+                                  color: field.textColor,
+                                  display: "block",
+                                  marginBottom: "5px",
+                                  fontWeight: "bold",
+                                }}
+                              >
                                 {field.title} {field.required && "*"}
                               </label>
                               {field.subtitle === "textarea" ? (
@@ -1813,14 +2042,19 @@ console.log("🔍 Current State:", {
                       // 6. Dropdown Field
                       if (field.subtitle === "dropdown") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div style={{ marginBottom: "15px" }}>
-                              <label style={{ 
-                                color: field.textColor, 
-                                display: "block", 
-                                marginBottom: "5px",
-                                fontWeight: "bold"
-                              }}>
+                              <label
+                                style={{
+                                  color: field.textColor,
+                                  display: "block",
+                                  marginBottom: "5px",
+                                  fontWeight: "bold",
+                                }}
+                              >
                                 {field.title} {field.required && "*"}
                               </label>
                               <select
@@ -1845,16 +2079,23 @@ console.log("🔍 Current State:", {
                       }
 
                       // 7. Country/State/City Fields
-                      if (["country", "state", "city"].includes(field.subtitle)) {
+                      if (
+                        ["country", "state", "city"].includes(field.subtitle)
+                      ) {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div style={{ marginBottom: "15px" }}>
-                              <label style={{ 
-                                color: field.textColor, 
-                                display: "block", 
-                                marginBottom: "5px",
-                                fontWeight: "bold"
-                              }}>
+                              <label
+                                style={{
+                                  color: field.textColor,
+                                  display: "block",
+                                  marginBottom: "5px",
+                                  fontWeight: "bold",
+                                }}
+                              >
                                 {field.title} {field.required && "*"}
                               </label>
                               <input
@@ -1878,7 +2119,10 @@ console.log("🔍 Current State:", {
                       // 8. WhatsApp Button
                       if (field.subtitle === "WhatsApp Button") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <button
                               style={{
                                 width: "100%",
@@ -1893,7 +2137,7 @@ console.log("🔍 Current State:", {
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                gap: "10px"
+                                gap: "10px",
                               }}
                             >
                               <FaWhatsapp size={20} />
@@ -1906,7 +2150,10 @@ console.log("🔍 Current State:", {
                       // 9. Text/HTML Field
                       if (field.subtitle === "Text/HTML Field") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div
                               style={{
                                 width: "100%",
@@ -1918,7 +2165,8 @@ console.log("🔍 Current State:", {
                                 marginBottom: "15px",
                               }}
                               dangerouslySetInnerHTML={{
-                                __html: field.html || "<p>Custom text content</p>",
+                                __html:
+                                  field.html || "<p>Custom text content</p>",
                               }}
                             />
                           </div>
@@ -1928,7 +2176,10 @@ console.log("🔍 Current State:", {
                       // 10. Image Field
                       if (field.subtitle === "Image Field") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div
                               style={{
                                 width: "100%",
@@ -1941,12 +2192,15 @@ console.log("🔍 Current State:", {
                               }}
                             >
                               <img
-                                src={field.imageUrl || "https://via.placeholder.com/300x150"}
+                                src={
+                                  field.imageUrl ||
+                                  "https://via.placeholder.com/300x150"
+                                }
                                 alt="Custom"
-                                style={{ 
-                                  maxWidth: "100%", 
+                                style={{
+                                  maxWidth: "100%",
                                   borderRadius: "6px",
-                                  height: "auto"
+                                  height: "auto",
                                 }}
                               />
                             </div>
@@ -1957,7 +2211,10 @@ console.log("🔍 Current State:", {
                       // 11. Order Summary
                       if (field.subtitle === "order Summary") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div
                               style={{
                                 width: "100%",
@@ -1969,21 +2226,55 @@ console.log("🔍 Current State:", {
                                 marginBottom: "15px",
                               }}
                             >
-                              <h4 style={{ margin: "0 0 10px 0" }}>Order Summary</h4>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "5px" }}>
+                              <h4 style={{ margin: "0 0 10px 0" }}>
+                                Order Summary
+                              </h4>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  marginBottom: "5px",
+                                }}
+                              >
                                 <span>Subtotal:</span>
                                 <span>$89.99</span>
                               </div>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "5px" }}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  marginBottom: "5px",
+                                }}
+                              >
                                 <span>Shipping:</span>
                                 <span>$5.00</span>
                               </div>
-                              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "5px" }}>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  marginBottom: "5px",
+                                }}
+                              >
                                 <span>Discount:</span>
-                                <span style={{ color: "#008060" }}>-$13.50</span>
+                                <span style={{ color: "#008060" }}>
+                                  -$13.50
+                                </span>
                               </div>
-                              <hr style={{ margin: "10px 0", border: "none", borderTop: "1px solid #ddd" }} />
-                              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold" }}>
+                              <hr
+                                style={{
+                                  margin: "10px 0",
+                                  border: "none",
+                                  borderTop: "1px solid #ddd",
+                                }}
+                              />
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  fontWeight: "bold",
+                                }}
+                              >
                                 <span>Total:</span>
                                 <span>$81.49</span>
                               </div>
@@ -1994,42 +2285,53 @@ console.log("🔍 Current State:", {
 
                       // 12. Submit Button
                       // Submit Button Field Preview with Animations
-                        if (field.subtitle === "Submit Button") {
-                          return (
-                            <div key={field.id} style={getWidthStyle(field.width)}>
-                              <button
-                                style={{
-                                  background: field.gradient === "none" ? field.bgColor : field.gradient,
-                                  width: "100%",
-                                  borderRadius: "8px",
-                                  height: "45px",
-                                  color: field.textColor,
-                                  fontWeight: "bold",
-                                  cursor: "pointer",
-                                  border: "none",
-                                  fontSize: "16px",
-                                  marginBottom: "15px",
-                                  ...getAnimationStyle(field.animation || "none"),
-                                }}
-                                onClick={() => alert("Order Placed!")}
-                              >
-                                {field.buttonText || "Submit Order"}
-                              </button>
-                            </div>
-                          );
-                        }
+                      if (field.subtitle === "Submit Button") {
+                        return (
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
+                            <button
+                              style={{
+                                background:
+                                  field.gradient === "none"
+                                    ? field.bgColor
+                                    : field.gradient,
+                                width: "100%",
+                                borderRadius: "8px",
+                                height: "45px",
+                                color: field.textColor,
+                                fontWeight: "bold",
+                                cursor: "pointer",
+                                border: "none",
+                                fontSize: "16px",
+                                marginBottom: "15px",
+                                ...getAnimationStyle(field.animation || "none"),
+                              }}
+                              onClick={() => alert("Order Placed!")}
+                            >
+                              {field.buttonText || "Submit Order"}
+                            </button>
+                          </div>
+                        );
+                      }
 
                       // 13. Input Field (Custom)
                       if (field.subtitle === "Input Field") {
                         return (
-                          <div key={field.id} style={getWidthStyle(field.width)}>
+                          <div
+                            key={field.id}
+                            style={getWidthStyle(field.width)}
+                          >
                             <div style={{ marginBottom: "15px" }}>
-                              <label style={{ 
-                                color: field.textColor, 
-                                display: "block", 
-                                marginBottom: "5px",
-                                fontWeight: "bold"
-                              }}>
+                              <label
+                                style={{
+                                  color: field.textColor,
+                                  display: "block",
+                                  marginBottom: "5px",
+                                  fontWeight: "bold",
+                                }}
+                              >
                                 {field.title} {field.required && "*"}
                               </label>
                               <input
@@ -2053,17 +2355,21 @@ console.log("🔍 Current State:", {
                       // Default case for any unhandled field types
                       return (
                         <div key={field.id} style={getWidthStyle(field.width)}>
-                          <div style={{
-                            backgroundColor: field.bgColor,
-                            border: `1px solid ${field.borderColor}`,
-                            color: field.textColor,
-                            padding: "15px",
-                            borderRadius: "8px",
-                            marginBottom: "15px",
-                            textAlign: "center"
-                          }}>
+                          <div
+                            style={{
+                              backgroundColor: field.bgColor,
+                              border: `1px solid ${field.borderColor}`,
+                              color: field.textColor,
+                              padding: "15px",
+                              borderRadius: "8px",
+                              marginBottom: "15px",
+                              textAlign: "center",
+                            }}
+                          >
                             <strong>{field.title}</strong>
-                            <p style={{ margin: "5px 0 0 0", opacity: 0.7 }}>{field.subtitle}</p>
+                            <p style={{ margin: "5px 0 0 0", opacity: 0.7 }}>
+                              {field.subtitle}
+                            </p>
                           </div>
                         </div>
                       );
@@ -2073,35 +2379,39 @@ console.log("🔍 Current State:", {
               </Scrollable>
             </Card>
           </Box>
-          </InlineStack>
+        </InlineStack>
+      </Box>
+
+      {/* Save Bar */}
+
+      {/* ✅ Save Bar - YEH JSX MEIN ADD KARO */}
+      {saveBarVisible && (
+        <Box padding="200">
+          <div
+            style={{
+              position: "sticky",
+              bottom: 0,
+              backgroundColor: "white",
+              borderTop: "1px solid #e1e3e5",
+            }}
+          ></div>
+          <Card>
+            <InlineStack align="space-between" blockAlign="center">
+              <Text as="p" variant="bodyMd" tone="subdued">
+                You have unsaved changes
+              </Text>
+              <InlineStack gap="200">
+                <Button onClick={handleDiscard} variant="secondary">
+                  Discard
+                </Button>
+                <Button onClick={handleSave} variant="primary" tone="success">
+                  Save changes
+                </Button>
+              </InlineStack>
+            </InlineStack>
+          </Card>
         </Box>
-
-                {/* Save Bar */}
-
-                {/* ✅ Save Bar - YEH JSX MEIN ADD KARO */}
-                {saveBarVisible && (
-                  <Box padding="200">
-                    <div style={{ position: 'sticky', bottom: 0, backgroundColor: 'white', borderTop: '1px solid #e1e3e5' }}>
-                      </div>
-                      <Card>
-                        <InlineStack align="space-between" blockAlign="center">
-                        <Text as="p" variant="bodyMd" tone="subdued">
-                          You have unsaved changes
-                        </Text>
-                        <InlineStack gap="200">
-                          <Button onClick={handleDiscard} variant="secondary">
-                            Discard
-                          </Button>
-                          <Button onClick={handleSave} variant="primary" tone="success">
-                            Save changes
-                          </Button>
-                        </InlineStack>
-                      </InlineStack>
-                    </Card>
-                  </Box>
-                )}
-              
+      )}
     </Page>
-  )
+  );
 }
-

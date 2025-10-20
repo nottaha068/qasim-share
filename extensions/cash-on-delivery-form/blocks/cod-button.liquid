@@ -1,0 +1,33 @@
+{% comment %}
+cod-button.liquid
+- Adds "Order via Cash on Delivery" button near product form
+- Includes popup modal (cod-modal.liquid)
+- Loads CSS & JS assets for the COD popup
+{% endcomment %}
+
+<div class="ecod-container"
+     data-product-id="{{ product.id | json }}"
+     data-product-handle="{{ product.handle | escape }}"
+     data-product-title="{{ product.title | escape }}"
+     data-variant-id="{{ product.selected_or_first_available_variant.id | json }}"
+     data-variant-price="{{ product.selected_or_first_available_variant.price | times: 0.01 | json }}">
+
+  <!-- Button -->
+  <button id="cod-order-btn" class="cod-order-btn">
+    Order via Cash on Delivery
+  </button>
+
+  <!-- Modal include -->
+  {% render 'cod-modal' %}
+
+  <!-- Load Assets -->
+  <link rel="stylesheet" href="{{ 'cod-style.css' | asset_url }}" />
+  <script src="{{ 'cod-script.js' | asset_url }}" defer></script>
+</div>
+
+{% schema %}
+{
+  "name": "COD Button",
+  "target": "section"
+}
+{% endschema %}

@@ -1,169 +1,195 @@
-/* Modal Styles */
-.cod-trigger-button {
-  display: block;
-  width: 100%;
-  margin: 10px 0;
-  background: var(--primary-color);
-  color: white;
-  padding: 15px 20px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.cod-modal {
-  display: none;
+/* ===== Overlay ===== */
+.cod-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  z-index: 1000;
-}
-
-.cod-modal-content {
-  background: white;
-  width: 90%;
-  max-width: 600px;
-  margin: 50px auto;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-/* Form Styles */
-:root {
-  --primary-color: #008060;
-  --secondary-color: #434343;
-  --light-gray: #f4f6f8;
-  --medium-gray: #dfe3e8;
-  --dark-gray: #6d7175;
-  --border-color: #c1c7cd;
-  --success: #00875a;
-  --error: #bf0711;
-  --warning: #f49342;
-  --info: #5c6ac4;
-  --white: #ffffff;
-  --shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  --radius: 4px;
-}
-
-* {
-  box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  margin: 0;
-  padding: 0;
-}
-
-.container {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.preview-container {
-  background-color: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 20px;
-  width: 100%;
-}
-
-.preview-form-title {
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.preview-form {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.preview-product {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 10px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-}
-
-.preview-product img {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: var(--radius);
-}
-
-.preview-product-info h4 {
-  margin-bottom: 5px;
-}
-
-.preview-product-price .final {
-  font-weight: bold;
-  color: var(--primary-color);
-}
-
-.preview-product-price .original {
-  text-decoration: line-through;
-  color: var(--dark-gray);
-  margin-left: 8px;
-  font-size: 0.9em;
-}
-
-.preview-quantity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
   justify-content: center;
+  align-items: flex-start; /* Start from top instead of center */
+  z-index: 9999;
+  overflow-y: auto; /* ✅ Page-level scrolling allowed */
+  padding: 60px 0;
 }
 
-.quantity-btn {
-  background: var(--light-gray);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 5px 10px;
+.cod-modal-overlay.active {
+  display: flex;
+}
+
+/* ===== Modal Box ===== */
+.cod-modal {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  max-width: 500px;
+  width: 90%;
+  position: relative;
+  animation: fadeIn 0.3s ease;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+  /* ✅ No scroll inside modal */
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== Close Button ===== */
+.cod-modal-close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  font-size: 26px;
+  background: none;
+  border: none;
   cursor: pointer;
+  line-height: 1;
+  color: #000;
 }
 
-.preview-input {
+/* ===== Header ===== */
+.cod-modal-header h3 {
+  text-align: center;
+  font-size: 20px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+/* ===== Product Info ===== */
+.cod-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.cod-product img {
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+.cod-product-info {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-
-.preview-input label {
-  font-weight: 500;
-}
-
-.preview-input input,
-.preview-input textarea {
-  padding: 8px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  font-size: 14px;
-}
-
-.preview-input textarea {
-  min-height: 80px;
-  resize: vertical;
-}
-
-.preview-submit {
-  background: var(--primary-color);
-  color: white;
-  padding: 12px;
-  border: none;
-  border-radius: var(--radius);
+.cod-product-info #cod-product-title {
   font-weight: 600;
-  cursor: pointer;
-  margin-top: 10px;
+  font-size: 16px;
+}
+.cod-product-info #cod-product-price {
+  font-size: 14px;
+  color: #666;
 }
 
-.preview-submit:hover {
-  opacity: 0.9;
+/* ===== Form ===== */
+.cod-field {
+  margin-bottom: 15px;
+}
+.cod-field label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 5px;
+}
+.cod-field input,
+.cod-field textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+.cod-field input:focus,
+.cod-field textarea:focus {
+  border-color: #000;
+}
+
+/* ===== Quantity controls ===== */
+.cod-quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quantity-btn {
+  background: #f2f2f2;
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.quantity-btn:hover {
+  background: #e5e5e5;
+}
+
+/* ===== Submit button ===== */
+.cod-submit {
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 15px;
+  width: 100%;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.cod-submit:hover {
+  background: #333;
+}
+
+/* ===== Toast ===== */
+.cod-toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: #000;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 10000;
+}
+.cod-toast.show {
+  opacity: 1;
+}
+
+/* ===== Product Page Button ===== */
+.cod-order-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+  width: 100%; /* full width button */
+  max-width: 500px; /* optional limit */
+  display: block;
+  margin: 0 auto;
+}
+.cod-order-btn:hover {
+  background: #333;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 600px) {
+  .cod-modal {
+    width: 95%;
+    padding: 20px;
+  }
+
+  .cod-order-btn {
+    width: 100%;
+  }
+
+  .cod-modal-header h3 {
+    font-size: 18px;
+  }
 }

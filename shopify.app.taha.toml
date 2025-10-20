@@ -2,13 +2,9 @@
 
 client_id = "30a7bcdecb6fac1a16db9587217dd360"
 name = "taha"
-handle = "taha-2"
-application_url = "https://nv-excited-stock-peripherals.trycloudflare.com"
+application_url = "https://example.com/"
 embedded = true
-
-[build]
-automatically_update_urls_on_dev = true
-include_config_on_deploy = true
+handle = "taha-2"
 
 [webhooks]
 api_version = "2025-07"
@@ -18,7 +14,10 @@ api_version = "2025-07"
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://nv-excited-stock-peripherals.trycloudflare.com/auth/callback", "https://nv-excited-stock-peripherals.trycloudflare.com/auth/shopify/callback", "https://nv-excited-stock-peripherals.trycloudflare.com/api/auth/callback"]
+redirect_urls = [ "https://example.com/api/auth" ]
 
 [pos]
 embedded = false
+
+[build]
+automatically_update_urls_on_dev = true
